@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CódigoDENGUE · Calculadora Clínica para la atención del Dengue</title>
+<!--@CSS-->
+</head>
+<body>
+<header>
+  <div class="hd">
+    <div class="hd-marca">
+      <img class="logo" src="logo.png" alt="Gobierno Regional La Libertad · Gerencia Regional de Salud">
+      <div class="ht">
+        <div class="t1">Código<span class="t1d">DENGUE</span></div>
+        <div class="t2"><b>Calculadora Clínica para la atención del Dengue</b><br>Según la NTS N.° 211-MINSA/DGIESP-2024</div>
+      </div>
+    </div>
+    <div class="hd-acciones hidden" id="hdAcciones">
+      <button id="menuBtn" type="button" aria-label="Abrir o cerrar el menú" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <div id="gearWrap">
+        <button id="gear" type="button" aria-label="Opciones de la cuenta" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+        <div id="gmenu" class="hidden">
+          <div class="who" id="gwho"></div>
+          <button type="button" id="gPw">Cambiar mi clave</button>
+          <button type="button" id="gSug">Buzón de sugerencias</button>
+          <button type="button" id="gAdm" class="hidden">Administrar cuentas</button>
+          <button type="button" id="gApp" class="hidden">Volver al aplicativo</button>
+          <button type="button" id="gOut">Cerrar sesión</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- MENÚ LATERAL -->
+<div id="scrim" class="hidden"></div>
+<aside id="drawer" aria-label="Menú principal" aria-hidden="true">
+  <nav>
+    <button type="button" data-v="appMain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="6" rx="1"/><rect x="14" y="3" width="7" height="6" rx="1"/><rect x="8.5" y="15" width="7" height="6" rx="1"/><path d="M6.5 9v3h11V9M12 12v3"/></svg>Manejo Dengue</button>
+    <button type="button" data-v="vadeView"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 20.5 3.5 13.5a4.95 4.95 0 1 1 7-7l7 7a4.95 4.95 0 1 1-7 7z"/><path d="m8.5 8.5 7 7"/></svg>Vademécum</button>
+    <button type="button" data-v="gotaView"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7s-6 6.6-6 11.3a6 6 0 0 0 12 0c0-4.7-6-11.3-6-11.3z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/></svg>Calculador de Enfermería</button>
+    <button type="button" data-v="frascoView"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2h6M10 2v3.5L6.5 9v11a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2V9L14 5.5V2"/><path d="M6.5 13h11"/><path d="M12 16v2.5l1.5 1"/></svg>Planificador de Frascos</button>
+    <button type="button" data-v="tapView"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M12 10.5V9a1.5 1.5 0 0 1 3 0v2"/><path d="M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.5a6 6 0 0 1-5-2.7L4 14.5a1.5 1.5 0 0 1 2.4-1.8L9 15"/></svg>Verificador Tap-to-Drop</button>
+    <button type="button" data-v="normaView"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M8 7h8M8 11h6"/></svg>Norma Técnica</button>
+  </nav>
+  <div class="dfoot"><b style="font-size:14px;color:var(--brand)">Código<span class="t1d">DENGUE</span></b><br>NTS N.° 211-MINSA/DGIESP-2024 · GERESA La Libertad</div>
+</aside>
+
+
+<!-- ACCESO -->
+<div id="authView" class="wrap">
+  <div class="authbox"><div class="card">
+    <div class="brand"><div class="bn">Código<span class="t1d">DENGUE</span></div><div class="bs">Calculadora Clínica para la atención del Dengue</div></div>
+    <h2>Ingreso al aplicativo</h2>
+    <div class="small" style="color:var(--mut)">Use su usuario y clave. Si olvidó su clave, comuníquese con el administrador.</div>
+    <form id="loginForm" autocomplete="off">
+      <label for="lgUser">Usuario (DNI)</label><input type="text" id="lgUser" inputmode="text" autocapitalize="off" autocomplete="username">
+      <label for="lgPass">Clave</label><input type="password" id="lgPass" autocomplete="current-password">
+      <div id="lgMsg" class="msg info">Cargando cuentas…</div>
+      <div class="bar" style="margin-top:14px"><button class="btn" id="lgBtn" type="submit" disabled>Ingresar</button></div>
+    </form>
+  </div></div>
+</div>
+
+<!-- CAMBIO DE CLAVE -->
+<div id="pwView" class="wrap hidden">
+  <div class="authbox"><div class="card">
+    <h2 id="pwTitle">Cambiar clave</h2>
+    <div id="pwForced" class="msg info hidden">Es su primer ingreso: debe cambiar la clave para continuar.</div>
+    <form id="pwForm" autocomplete="off">
+      <div id="pwOldBox"><label for="pwOld">Clave actual</label><input type="password" id="pwOld" autocomplete="current-password"></div>
+      <label for="pwNew">Nueva clave (mínimo 8 caracteres)</label><input type="password" id="pwNew" autocomplete="new-password">
+      <label for="pwNew2">Repita la nueva clave</label><input type="password" id="pwNew2" autocomplete="new-password">
+      <div id="pwMsg"></div>
+      <div class="bar" style="margin-top:14px"><button class="btn" type="submit">Guardar clave</button><button class="btn sec hidden" type="button" id="pwCancel">Cancelar</button></div>
+    </form>
+  </div></div>
+</div>
+
+<!-- ADMINISTRACIÓN -->
+<div id="adminView" class="wrap hidden">
+  <div class="card">
+    <h2>Crear cuenta</h2>
+    <div class="small" style="color:var(--mut)">Ingrese el DNI del personal. Al confirmar, la cuenta se activa con usuario y clave iniciales iguales al DNI; el usuario debe cambiar la clave en su primer ingreso.</div>
+    <div class="grid" style="margin-top:8px">
+      <div><label for="adDni">DNI (8 dígitos)</label><input type="text" id="adDni" inputmode="numeric" maxlength="8" autocomplete="off"></div>
+      <div><label for="adRol">Rol</label><select id="adRol"><option value="usuario">Usuario</option><option value="admin">Administrador</option></select></div>
+    </div>
+    <div class="bar" style="margin-top:10px"><button class="btn" id="adGo" type="button">Continuar</button></div>
+    <div id="adConfirm" class="hidden"></div>
+    <div id="adMsg"></div>
+  </div>
+  <div class="card">
+    <h2>Cuentas</h2>
+    <div class="tblwrap"><table class="cta" id="adTable"></table></div>
+    <div id="adMsg2"></div>
+  </div>
+</div>
+
+<!-- BUZÓN DE SUGERENCIAS (solo en la guía independiente; dentro de la aplicación lo abre Angular) -->
+<div id="sugView" class="wrap hidden">
+  <div class="card">
+    <h2>Buzón de sugerencias</h2>
+    <div class="small" style="color:var(--mut)">Escriba una idea o un problema del aplicativo. No incluya datos del paciente. En el servidor use el ingreso principal (<a href="/login">/login</a>) para que las sugerencias queden en la base de datos.</div>
+    <form id="sugForm" autocomplete="off">
+      <label for="sugVista">Vista</label>
+      <select id="sugVista">
+        <option value="">Elija la opción del menú</option>
+        <option value="MANEJO">Manejo Dengue</option>
+        <option value="VADEMECUM">Vademécum</option>
+        <option value="ENFERMERIA">Calculador de Enfermería</option>
+        <option value="FRASCOS">Planificador de Frascos</option>
+        <option value="TAP">Verificador Tap-to-Drop</option>
+        <option value="NORMA">Norma Técnica</option>
+      </select>
+      <label for="sugTxt">Sugerencia</label>
+      <textarea id="sugTxt" rows="5" maxlength="2000"></textarea>
+      <div id="sugMsg"></div>
+      <div class="bar" style="margin-top:14px"><button class="btn" type="submit">Enviar sugerencia</button></div>
+    </form>
+  </div>
+  <div id="sugLista"></div>
+</div>
+
+<div class="wrap hidden" id="appMain">
+  <div class="steps" id="steps">
+    <button data-s="1" class="on">1 · Datos</button>
+    <button data-s="2" disabled>2 · Clasificación</button>
+    <button data-s="3" disabled>3 · Plan de manejo</button>
+  </div>
+
+  <!-- PASO 1 -->
+  <section id="s1">
+    <div class="card">
+      <h2>1 · Datos del paciente</h2>
+      <div class="grid">
+        <div><label for="edad">Edad</label>
+          <div class="row"><input type="number" id="edad" min="0" step="any" inputmode="decimal"><select id="edadU" style="max-width:96px"><option value="a">años</option><option value="m">meses</option><option value="d">días</option></select></div></div>
+        <div><label for="sexo">Sexo</label><select id="sexo"><option value="F">Femenino</option><option value="M">Masculino</option></select></div>
+        <div><label for="peso" id="pesoLbl">Peso (kg)</label><input type="number" id="peso" min="1" step="any" inputmode="decimal"></div>
+        <div><label for="talla">Talla (cm)</label><input type="number" id="talla" min="30" step="any" inputmode="decimal"></div>
+        <div><label for="fis">Inicio de fiebre (fecha)</label><input type="date" id="fis"></div>
+      </div>
+      <label class="chk" id="gestWrap" style="margin-top:10px"><input type="checkbox" id="gest"> Gestante</label>
+      <div id="gestFields" class="grid hidden" style="margin-top:8px"><div><label for="fur">Fecha de última regla (opcional)</label><input type="date" id="fur"></div><div><label for="pesoPre">Peso pregestacional, kg (opcional)</label><input type="number" id="pesoPre" min="1" step="any" inputmode="decimal"></div></div>
+      <h3>Signos vitales</h3>
+      <div class="grid">
+        <div><label for="pas">PA sistólica (mmHg)</label><input type="number" id="pas" inputmode="numeric"></div>
+        <div><label for="pad">PA diastólica (mmHg)</label><input type="number" id="pad" inputmode="numeric"></div>
+        <div><label for="fc">FC (lpm)</label><input type="number" id="fc" inputmode="numeric"></div>
+        <div><label for="fr">FR (rpm)</label><input type="number" id="fr" inputmode="numeric"></div>
+        <div><label for="temp">Temperatura (°C)</label><input type="number" id="temp" step="0.1" inputmode="decimal"></div>
+        <div><label for="llen">Llenado capilar (seg)</label><input type="number" id="llen" step="0.5" inputmode="decimal"></div>
+      </div>
+    </div>
+
+    <div class="card" id="calcCard">
+      <h2>Cálculos automáticos</h2>
+      <div id="calcOut" class="small">Complete edad, peso y fecha de inicio de fiebre.</div>
+      <div id="chart" style="margin-top:8px"></div>
+    </div>
+    <div class="bar"><button class="btn" id="to2" disabled>Continuar a clasificación →</button></div>
+  </section>
+
+  <!-- PASO 2 -->
+  <section id="s2" class="hidden">
+    <div class="card">
+      <h2>2 · Clasificación del caso</h2>
+      <div class="seg" id="knowSeg">
+        <label class="on"><input type="radio" name="know" value="si" checked>PASOS PARA LA CLASIFICACION</label>
+        <label><input type="radio" name="know" value="no">No lo conozco</label>
+      </div>
+
+      <div id="knownBox">
+        <label for="grupoSel">Elija el grupo</label>
+        <select id="grupoSel">
+          <option value="">— seleccione —</option>
+          <option value="A">A · Sin signos de alarma, sin riesgo</option>
+          <option value="B1">B1 · Sin alarma, con factores de riesgo</option>
+          <option value="B2">B2 · Con signos de alarma</option>
+          <option value="C">C · Dengue grave</option>
+        </select>
+        <div id="knownCrit" class="small" style="margin-top:8px"></div>
+        <h3>Comorbilidad (para dosis y precauciones)</h3>
+        <div id="comorbKnown"></div>
+      </div>
+
+      <div id="unknownBox" class="hidden">
+        <div class="small">Se pregunta de lo más grave a lo más leve y se detiene en la primera respuesta afirmativa.</div>
+        <div id="shockHint"></div>
+        <div class="q C" id="qC"><h3>P1 · ¿Hay choque o dengue grave?</h3>
+          <div id="listC"></div></div>
+        <div class="q B2" id="qB2"><h3>P2 · ¿Hay algún signo de alarma?</h3>
+          <div id="listB2"></div></div>
+        <div class="q B1" id="qB1"><h3>P3 · ¿Hay factor de riesgo o no tolera la vía oral?</h3>
+          <div id="autoRisk" class="small"></div>
+          <div id="listB1"></div></div>
+      </div>
+      <div id="resumeGrupo" style="margin-top:8px"></div>
+    </div>
+    <div class="bar">
+      <button class="btn sec" id="back1">← Datos</button>
+      <button class="btn" id="to3" disabled>Ver plan de manejo →</button>
+    </div>
+  </section>
+
+  <!-- PASO 3 -->
+  <section id="s3" class="hidden">
+    <div id="plan"></div>
+    <div class="bar">
+      <button class="btn sec" id="back2">← Reclasificar</button>
+      <button class="btn sec" id="copyBtn">Copiar resumen</button>
+      <button class="btn sec" id="newBtn">Nuevo paciente</button>
+    </div>
+    <div id="copyBox" class="hidden" style="margin-top:8px"><label>Seleccione y copie el texto:</label><textarea class="copy" id="copyTxt" readonly></textarea></div>
+  </section>
+</div>
+
+
+<!-- VADEMÉCUM -->
+<div id="vadeView" class="wrap hidden">
+  <div class="card vdtop">
+    <h2>Vademécum del dengue</h2>
+    <div class="small">Medicamentos y soluciones con dosis para el paciente con dengue. Las dosis se calculan con el peso que ingrese aquí.</div>
+    <div class="grid" style="margin-top:8px">
+      <div><label for="vdPeso">Peso (kg)</label><input type="number" id="vdPeso" min="0.5" step="any" inputmode="decimal"></div>
+      <div><label for="vdTipo">Paciente</label><select id="vdTipo"><option value="adulto">Adulto (18 a más)</option><option value="nino">Niño (menor de 18 años)</option><option value="gest">Gestante</option><option value="am">Adulto mayor o con comorbilidad</option></select></div>
+      <div><label for="vdBus">Buscar medicamento</label><input type="text" id="vdBus" placeholder="Ej.: paracetamol" autocomplete="off"></div>
+    </div>
+    <div class="bar" style="margin-top:8px"><button class="smallbtn" type="button" id="vdUsar">Usar peso y edad del paciente de Manejo</button></div>
+    <div id="vdNota" class="small"></div>
+  </div>
+  <div id="vdList"></div>
+</div>
+
+<!-- NORMA TÉCNICA -->
+<div id="normaView" class="wrap hidden">
+  <div class="ntool">
+    <button class="smallbtn" type="button" id="nTocBtn" aria-expanded="false">Índice</button>
+    <input type="search" id="nBus" placeholder="Buscar en la norma (mín. 3 letras)" autocomplete="off">
+    <button class="smallbtn" type="button" id="nPrev" aria-label="Resultado anterior">▲</button>
+    <button class="smallbtn" type="button" id="nNext" aria-label="Resultado siguiente">▼</button>
+    <span class="cnt" id="nCnt"></span>
+    <button class="smallbtn" type="button" id="nMenos" aria-label="Letra más pequeña">A−</button>
+    <button class="smallbtn" type="button" id="nMas" aria-label="Letra más grande">A+</button>
+    <nav id="toc" class="hidden"></nav>
+  </div>
+  <article id="normaBody"><p class="small">Cargando la norma…</p></article>
+</div>
+<div id="lb" class="hidden"><button class="x" type="button" aria-label="Cerrar">×</button><img alt=""></div>
+<template id="normaTpl"><!--@NORMA--></template>
+<script type="application/json" id="normaToc"><!--@TOC--></script>
+
+<!-- CALCULADOR DE ENFERMERÍA -->
+<div id="gotaView" class="wrap hidden">
+  <div class="card">
+    <h2>Calculador de Enfermería</h2>
+    <div class="small">Convierte la indicación médica a goteo manual.</div>
+    <div class="grid" style="margin-top:8px">
+      <div><label for="gVol">Volumen a pasar (ml)</label><input type="number" id="gVol" min="1" step="any" inputmode="decimal"></div>
+      <div><label for="gTie">Tiempo</label><div class="row"><input type="number" id="gTie" min="0" step="any" inputmode="decimal"><select id="gTieU" style="max-width:110px"><option value="h">horas</option><option value="m">minutos</option></select></div></div>
+    </div>
+    <label style="margin-top:10px">Tipo de equipo</label>
+    <div class="seg" id="gEq"><label class="on"><input type="radio" name="gEq" value="20" checked>Macrogotero<br><span class="small">20 gotas/ml</span></label><label><input type="radio" name="gEq" value="60">Microgotero<br><span class="small">60 gotas/ml</span></label></div>
+    <div id="gRes"></div>
+  </div>
+  <div class="card hidden" id="gMetroCard">
+    <h2>Calibrar con metrónomo</h2>
+    <div class="small">Iguale la caída de la gota con el parpadeo del círculo mientras ajusta la llave reguladora.</div>
+    <div class="metro"><div id="mDot"></div><div id="mTxt" class="small"></div></div>
+    <div class="bar"><button class="btn" type="button" id="mBtn">Iniciar metrónomo</button><label class="chk" style="margin:0"><input type="checkbox" id="mSnd" checked> Con sonido (tic)</label></div>
+  </div>
+</div>
+
+<!-- PLANIFICADOR DE FRASCOS -->
+<div id="frascoView" class="wrap hidden">
+  <div class="card">
+    <h2>Planificador de Frascos</h2>
+    <div class="small">Hora en que se termina el frasco y frascos necesarios para el turno.</div>
+    <div class="grid" style="margin-top:8px">
+      <div><label for="fFlu">Flujo indicado</label><div class="row"><input type="number" id="fFlu" min="0" step="any" inputmode="decimal"><select id="fFluU" style="max-width:120px"><option value="mlh">ml/h</option><option value="gtt">gotas/min</option></select></div></div>
+      <div><label for="fEq">Equipo</label><select id="fEq"><option value="20">Macrogotero (20 gotas/ml)</option><option value="60">Microgotero (60 gotas/ml)</option></select></div>
+      <div><label for="fFra">Presentación del frasco</label><select id="fFra"><option value="1000">1000 ml (estándar MINSA)</option><option value="500">500 ml</option></select></div>
+      <div><label for="fFec">Fecha de inicio</label><input type="date" id="fFec"></div>
+      <div><label for="fIni">Hora de inicio del frasco</label><div class="row"><input type="time" id="fIni"><button class="smallbtn" type="button" id="fAhora" style="margin:0">Ahora</button></div></div>
+      <div><label for="fTur">Turno</label><select id="fTur"><option value="6">6 horas</option><option value="12">12 horas</option></select></div>
+    </div>
+    <div id="fOut"></div>
+  </div>
+</div>
+
+<!-- VERIFICADOR TAP-TO-DROP -->
+<div id="tapView" class="wrap hidden">
+  <div class="card">
+    <h2>Verificador Tap-to-Drop</h2>
+    <div class="small">Compruebe si el suero pasa a la velocidad indicada: toque el botón cada vez que vea caer una gota.</div>
+    <div class="grid" style="margin-top:8px">
+      <div><label for="tMeta">Meta esperada (gotas/min)</label><input type="number" id="tMeta" min="1" step="any" inputmode="decimal"></div>
+      <div><label for="tEq">Equipo</label><select id="tEq"><option value="20">Macrogotero (20 gotas/ml)</option><option value="60">Microgotero (60 gotas/ml)</option></select></div>
+    </div>
+    <button type="button" id="tapBtn"><span>Toca cada vez que veas caer una gota</span><b id="tapN"></b></button>
+    <div id="tOut" aria-live="polite"></div>
+    <div class="bar"><button class="btn sec" type="button" id="tReset">Reiniciar</button></div>
+  </div>
+</div>
+
+<footer>
+Fuente: NTS N.° 211-MINSA/DGIESP-2024. Prototipo (fase 1) de apoyo a la decisión clínica; la responsabilidad del manejo es del médico tratante: las reglas están pendientes de validación clínica. Puntos conocidos: edades de corte (niño &lt;18, adulto mayor &gt;65), intervalo de paracetamol en adultos (6–8 h), tabla de mantenimiento pediátrico (se calcula con Holliday-Segar), estado de peso con la referencia OMS (percentiles de IMC para la edad en menores de 19 años; cortes de IMC en adultos) y días de cada fase aproximados. No guarda datos del paciente.
+</footer>
+
+<!--@JS-->
+</body>
+</html>

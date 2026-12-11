@@ -1,0 +1,80 @@
+/* ============================================================
+   CódigoDENGUE · Capa "vidrio líquido" (sutil)
+   Translucidez, desenfoque, brillo en los bordes y profundidad.
+   Solo cambia superficies neutras: los colores clínicos
+   (grupos, alertas, resultados) quedan sólidos para no perder lectura.
+   Si el equipo no soporta desenfoque, pide menos transparencia
+   o se imprime, todo vuelve a superficies opacas.
+   ============================================================ */
+:root{
+  --vidrio:rgba(255,255,255,.74);
+  --vidrio-fuerte:rgba(255,255,255,.86);
+  --vidrio-suave:rgba(255,255,255,.58);
+  --vidrio-blur:blur(18px) saturate(140%);
+  --brillo:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.45);
+  --borde-vidrio:1px solid rgba(31,42,68,.10);
+  --sombra-vidrio:0 10px 30px -12px rgba(31,42,68,.22),0 2px 6px rgba(31,42,68,.06);
+  --sombra-flotante:0 18px 40px -12px rgba(31,42,68,.30),0 4px 12px rgba(31,42,68,.08);
+}
+
+/* Fondo con luz difusa (fijo, no se mueve al desplazarse) */
+body{background:var(--bg)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(60vmax 45vmax at 8% -5%,rgba(43,90,165,.16),transparent 60%),
+    radial-gradient(55vmax 40vmax at 100% 18%,rgba(15,118,110,.13),transparent 60%),
+    radial-gradient(50vmax 45vmax at 35% 110%,rgba(43,90,165,.10),transparent 60%),
+    linear-gradient(180deg,#F5F7FB 0%,#EDF1F7 100%)}
+
+/* ---------- Superficies de vidrio ---------- */
+header,.card,details.drug,#normaBody,#drawer,#gmenu,#toc,.ntool{
+  -webkit-backdrop-filter:var(--vidrio-blur);backdrop-filter:var(--vidrio-blur)}
+
+header{background:var(--vidrio-fuerte);box-shadow:var(--brillo),0 6px 20px -10px rgba(31,42,68,.25)}
+.card,details.drug,#normaBody{background:var(--vidrio);border:var(--borde-vidrio);box-shadow:var(--brillo),var(--sombra-vidrio)}
+.card,details.drug{border-radius:14px}
+.authbox .card{background:var(--vidrio-fuerte)}
+#drawer{background:var(--vidrio-fuerte);border-right:var(--borde-vidrio);box-shadow:var(--brillo),8px 0 32px rgba(31,42,68,.18)}
+#gmenu,#toc{background:rgba(255,255,255,.94);border:var(--borde-vidrio);box-shadow:var(--brillo),var(--sombra-flotante)}
+#gmenu .who{background:rgba(241,244,248,.7)}
+#gmenu button,#drawer nav button:not(.on){background:transparent}
+#gmenu button:hover,#drawer nav button:hover{background:rgba(43,90,165,.08)}
+.ntool{background:rgba(241,244,248,.72);border-radius:12px;padding-left:8px;padding-right:8px}
+#scrim{background:rgba(15,23,42,.24);-webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px)}
+
+/* ---------- Elementos dentro del vidrio (sin desenfoque propio: más liviano) ---------- */
+.kpi,.chk,.seg label,.steps button,.btn.sec,#menuBtn,#gear,.smallbtn,
+input[type=number],input[type=date],input[type=text],input[type=password],select,textarea,textarea.copy{
+  background-color:var(--vidrio-suave);box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
+input[type=number],input[type=date],input[type=text],input[type=password],select,textarea,textarea.copy{background-color:rgba(255,255,255,.82)}
+input:focus,select:focus,textarea:focus{background-color:#fff}
+.kpi{border-color:rgba(31,42,68,.12)}
+#menuBtn:not([aria-expanded=true]):hover,#gear:hover,.smallbtn:hover{background-color:rgba(255,255,255,.9)}
+.pill{background-color:rgba(255,255,255,.7)}
+
+/* ---------- Botones de color: brillo superior y profundidad ---------- */
+.btn:not(.sec),.steps button.on,#tapBtn,.seg label.on,#drawer nav button.on{
+  background-image:linear-gradient(180deg,rgba(255,255,255,.18) 0%,rgba(255,255,255,0) 38%,rgba(0,0,0,0) 70%,rgba(0,0,0,.06) 100%)}
+.btn:not(.sec),.steps button.on{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 16px -6px rgba(15,118,110,.55)}
+.btn:not(.sec):hover{filter:brightness(1.05)}
+.btn:disabled{box-shadow:none;filter:none}
+#tapBtn{box-shadow:inset 0 2px 0 rgba(255,255,255,.30),inset 0 -6px 18px rgba(0,0,0,.12),0 14px 34px -10px rgba(43,90,165,.55)}
+
+/* ---------- Bloques clínicos: sólidos, con borde brillante y algo de profundidad ---------- */
+.banner,.alert,.q,.res,.calc,.msg,.kpi.warn{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 4px 14px -8px rgba(31,42,68,.18)}
+
+/* ---------- Respaldo y accesibilidad ---------- */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  header,.card,details.drug,#normaBody,#drawer,#gmenu,#toc{background:#fff}
+  .ntool{background:var(--bg)}
+}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  header,.card,details.drug,#normaBody,#drawer,#gmenu,#toc{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .ntool{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .kpi,.chk,.seg label,.steps button,.btn.sec,#menuBtn,#gear,.smallbtn,input,select,textarea{background-color:#fff}
+  body::before{display:none}
+}
+@media print{
+  body::before{display:none}
+  header,.card,details.drug,#normaBody{background:#fff;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+}

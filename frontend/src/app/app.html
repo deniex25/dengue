@@ -1,0 +1,49 @@
+<header>
+  <div class="hd">
+    <div class="hd-marca">
+      <img class="logo" src="guia/logo.png" alt="Gobierno Regional La Libertad · Gerencia Regional de Salud" />
+      <div class="ht">
+        <div class="t1">Código<span class="t1d">DENGUE</span></div>
+        <div class="t2"><b>Calculadora Clínica para la atención del Dengue</b><br />Según la NTS N.° 211-MINSA/DGIESP-2024</div>
+      </div>
+    </div>
+    @if (auth.sesion(); as s) {
+      <div class="hd-acciones">
+        @if (enGuia()) {
+        <button type="button" class="menu-btn" aria-label="Abrir o cerrar el menú" [attr.aria-expanded]="menuClinicoAbierto()"
+                (click)="abrirMenuClinico($event)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        }
+        <div class="gear-wrap">
+          <button type="button" class="gear" aria-label="Opciones de la cuenta"
+                  [attr.aria-expanded]="menuAbierto()" (click)="alternarMenu($event)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.830 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33 1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82 1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+          </button>
+          @if (menuAbierto()) {
+            <div class="gmenu" (click)="$event.stopPropagation()">
+              <div class="who"><b>{{ s.usuario }}</b>{{ etiquetaRol(s.rol) }}</div>
+              @if (!s.debe_cambiar_clave) {
+                <button type="button" (click)="ir('/sugerencias')">Buzón de sugerencias</button>
+                <button type="button" (click)="ir('/cambiar-clave')">Cambiar mi clave</button>
+                @if (auth.esAdmin()) {
+                  <button type="button" (click)="ir('/admin/usuarios')">Administrar cuentas</button>
+                }
+              }
+              <button type="button" (click)="salir()">Cerrar sesión</button>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</header>
+
+<main>
+  <router-outlet />
+</main>

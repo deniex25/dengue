@@ -1,0 +1,8 @@
+CódigoDENGUE · sitio web (frontend)
+Esta carpeta es la página. En IIS, el sitio apunta aquí (raíz del sitio, no una subcarpeta).
+
+En el mismo servidor tiene que estar corriendo el backend, en el puerto 8000.
+IIS necesita dos módulos: URL Rewrite y Application Request Routing (ARR), con el proxy habilitado.
+Así /api llega al backend y el resto de las rutas abre la página.
+
+No hace falta Node.js en el servidor: esta carpeta ya está compilada.

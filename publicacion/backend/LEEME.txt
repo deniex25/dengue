@@ -1,0 +1,15 @@
+CódigoDENGUE · API (backend)
+Esta carpeta es el servidor. La página está en la otra carpeta (publicacion\frontend).
+
+En el servidor haga falta Python 3.11 o superior y ODBC Driver 18 for SQL Server.
+
+1. En SQL Server Management Studio, edite database\01_crear_base_datos.sql y cambie la clave del login app_dengue.
+2. Ejecute database\01_crear_base_datos.sql y después database\02_datos_iniciales.sql.
+   Si la base ya existe, ejecute solo database\03_buzon_sugerencias.sql para crear el buzón.
+3. Copie .env.example a .env.
+   - DATABASE_URL: servidor, usuario app_dengue y la misma clave. El símbolo # se escribe %23.
+   - JWT_SECRET: una clave larga y aleatoria.
+   - FRONTEND_DIR: déjelo vacío. La página se publica en su propia carpeta.
+4. Ejecute INICIAR.bat. El API queda en http://127.0.0.1:8000 y solo lo usa IIS de esta misma máquina.
+
+Cuenta inicial: admin / geresa2026. Cámbiela en el primer ingreso.

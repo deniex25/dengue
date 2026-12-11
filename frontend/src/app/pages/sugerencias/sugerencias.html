@@ -1,0 +1,65 @@
+<div class="wrap">
+  <div class="card">
+    <h2>Buzón de sugerencias</h2>
+    <div class="small">Escriba una idea o un problema del aplicativo e indique en qué opción del menú ocurre. No incluya datos del paciente. El administrador lee el buzón.</div>
+    <label for="vista">Opción del menú</label>
+    <select id="vista" name="vista" [(ngModel)]="vista">
+      <option value="">Elija la opción</option>
+      @for (v of vistas; track v.id) {
+        <option [value]="v.id">{{ v.etiqueta }}</option>
+      }
+    </select>
+    <label for="sug">Sugerencia</label>
+    <textarea id="sug" name="texto" rows="5" maxlength="2000" [(ngModel)]="texto"></textarea>
+    <div class="bar">
+      <button class="btn" type="button" [disabled]="enviando()" (click)="enviar()">{{ enviando() ? 'Enviando…' : 'Enviar sugerencia' }}</button>
+      <a class="btn sec" routerLink="/guia">Volver a la calculadora</a>
+    </div>
+    @if (msg(); as m) { <div class="msg" [class]="m.k">{{ m.t }}</div> }
+  </div>
+
+  @if (auth.esAdmin()) {
+    <div class="card">
+      <h2>Recibidas</h2>
+      <div class="small">Se listan todas las sugerencias guardadas en el servidor. Opcionalmente filtre por fechas y pulse «Buscar».</div>
+      <div class="grid2">
+        <div>
+          <label for="fDesde">Desde</label>
+          <input id="fDesde" name="desde" type="date" [(ngModel)]="desde" />
+        </div>
+        <div>
+          <label for="fHasta">Hasta</label>
+          <input id="fHasta" name="hasta" type="date" [(ngModel)]="hasta" />
+        </div>
+      </div>
+      <div class="bar">
+        <button class="btn" type="button" [disabled]="cargando()" (click)="buscar()">Buscar</button>
+        <button class="btn sec" type="button" (click)="limpiarFiltro()">Ver todas</button>
+      </div>
+      @if (cargando()) { <div class="small">Cargando…</div> }
+      @if (!cargando() && lista().length === 0) { <div class="small">No hay sugerencias registradas{{ desde || hasta ? ' en el rango indicado' : '' }}.</div> }
+      @if (lista().length) {
+      <div class="tblwrap">
+        <table class="cta">
+          <thead><tr><th>Fecha</th><th>Usuario</th><th>Menú</th><th>Sugerencia</th><th>Estado</th></tr></thead>
+          <tbody>
+          @for (s of lista(); track s.id) {
+            <tr>
+              <td>{{ s.fecha | date: 'dd/MM/yyyy HH:mm' }}</td>
+              <td><b>{{ s.usuario }}</b></td>
+              <td>{{ etiquetaVista(s.vista) }}</td>
+              <td>{{ s.texto }}</td>
+              <td>
+                <span class="pill" [class.on]="s.leida" [class.warn]="!s.leida">{{ s.leida ? 'Leída' : 'Nueva' }}</span>
+                <button type="button" class="smallbtn" (click)="marcar(s)">{{ s.leida ? 'Marcar como nueva' : 'Marcar leída' }}</button>
+              </td>
+            </tr>
+          }
+          </tbody>
+        </table>
+      </div>
+      }
+      @if (msgLista(); as m) { <div class="msg" [class]="m.k">{{ m.t }}</div> }
+    </div>
+  }
+</div>

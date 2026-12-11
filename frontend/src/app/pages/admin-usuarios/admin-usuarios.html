@@ -1,0 +1,66 @@
+<div class="wrap">
+  <div class="card">
+    <h2>Crear cuenta</h2>
+    <div class="small">Ingrese el DNI del personal. Al confirmar, la cuenta se activa con usuario y clave iniciales iguales al DNI; el usuario debe cambiar la clave en su primer ingreso.</div>
+    <div class="grid2">
+      <div>
+        <label for="dni">DNI (8 dígitos)</label>
+        <input id="dni" name="dni" [(ngModel)]="dni" inputmode="numeric" maxlength="8" autocomplete="off" />
+      </div>
+      <div>
+        <label for="rol">Rol</label>
+        <select id="rol" name="rol" [(ngModel)]="rol">
+          <option value="USUARIO">Usuario</option>
+          <option value="ADMIN">Administrador</option>
+        </select>
+      </div>
+    </div>
+    @if (porConfirmar(); as p) {
+      <div class="msg info"><b>Confirme el dato:</b> DNI <b>{{ p.dni }}</b> · Rol <b>{{ etiquetaRol(p.rol) }}</b>.<br />
+        Al confirmar, la cuenta se activa con usuario y clave iguales al DNI.</div>
+      <div class="bar">
+        <button class="btn" type="button" (click)="confirmar()">Confirmar y activar</button>
+        <button class="btn sec" type="button" (click)="porConfirmar.set(null)">Corregir</button>
+      </div>
+    } @else {
+      <div class="bar"><button class="btn" type="button" (click)="continuar()">Continuar</button></div>
+    }
+    @if (msgCrear(); as m) { <div class="msg" [class]="m.k">{{ m.t }}</div> }
+  </div>
+
+  <div class="card">
+    <h2>Cuentas</h2>
+    @if (cargando()) { <div class="small">Cargando…</div> }
+    <div class="tblwrap">
+      <table class="cta">
+        <thead><tr><th>Usuario</th><th>Rol</th><th>Estado</th><th>Último acceso</th><th>Acciones</th></tr></thead>
+        <tbody>
+        @for (c of cuentas(); track c.usuario) {
+          <tr>
+            <td><b>{{ c.usuario }}</b>
+              @if (c.debe_cambiar_clave) { <div class="small">cambio de clave pendiente</div> }
+            </td>
+            <td><span class="pill" [class.adm]="c.rol === 'ADMIN'" [class.on]="c.rol !== 'ADMIN'">{{ etiquetaRol(c.rol) }}</span></td>
+            <td>
+              <span class="pill" [class.on]="c.activo" [class.off]="!c.activo">{{ c.activo ? 'Activa' : 'Desactivada' }}</span>
+              @if (c.bloqueado) { <span class="pill warn">Bloqueada</span> }
+            </td>
+            <td>{{ c.ultimo_acceso ? (c.ultimo_acceso | date: 'dd/MM/yyyy HH:mm') : '—' }}</td>
+            <td>
+              @if (!esYo(c) && c.usuario !== CUENTA_ADMIN) {
+                <button type="button" class="smallbtn warn" [class.armed]="estaArmado('reset', c)" (click)="accion('reset', c)">
+                  {{ estaArmado('reset', c) ? '¿Confirmar reseteo?' : 'Resetear clave' }}</button>
+              }
+              @if (!esYo(c)) {
+                <button type="button" class="smallbtn" [class.armed]="estaArmado('estado', c)" (click)="accion('estado', c)">
+                  {{ estaArmado('estado', c) ? '¿Confirmar?' : (c.activo ? 'Desactivar' : 'Activar') }}</button>
+              }
+            </td>
+          </tr>
+        }
+        </tbody>
+      </table>
+    </div>
+    @if (msgLista(); as m) { <div class="msg" [class]="m.k">{{ m.t }}</div> }
+  </div>
+</div>
