@@ -12,6 +12,17 @@ const avisarApp=accion=>window.parent.postMessage({fuente:'codigodengue',accion}
 function sesionApp(){
   try{const t=sessionStorage.getItem('dengue_sesion');return t?JSON.parse(t):null}catch(e){return null}
 }
+/** Sesión del aplicativo Angular (mismo origen): en iframe usa la pestaña padre. */
+function sesionDesdeApp(){
+  if(EMBEBIDO){
+    try{const t=window.parent.sessionStorage.getItem('dengue_sesion');return t?JSON.parse(t):null}catch(e){return null}
+  }
+  return sesionApp();
+}
+function irLoginApp(){
+  const url=(location.origin||'')+'/login';
+  try{if(EMBEBIDO&&window.parent&&window.parent!==window)window.parent.location.replace(url);else location.replace(url)}catch(e){location.replace(url)}
+}
 function irBuzonApp(vista){
   const q=vista?'?vista='+encodeURIComponent(vista):'';
   const dest=(location.origin||'')+'/sugerencias'+q;
@@ -340,14 +351,21 @@ async function adminAct(b){
 /* ---- arranque ---- */
 if(EMBEBIDO){
   document.querySelector('header').classList.add('hidden');
-  const rol=params.get('rol')==='ADMIN'?'admin':'usuario';
-  enter({dni:params.get('usuario')||'',rol,mustChange:false,activo:true});
+  const s=sesionDesdeApp();
+  if(!s||!s.token){irLoginApp();return}
+  const rol=s.rol==='ADMIN'?'admin':'usuario';
+  enter({dni:s.usuario||'',rol,mustChange:!!s.debe_cambiar_clave,activo:true});
 }else{
   (async()=>{
+    /* En el sitio publicado (/guia/…), el ingreso oficial es /login (Angular + API); no mostrar ingreso local ni avisos. */
+    if(EN_SITIO_APP()&&!EMBEBIDO){
+      location.replace((location.origin||'')+'/login');
+      return;
+    }
     await initStore();
     const m=$('lgMsg');
-    m.className='msg info';m.textContent=modo==='local'?'Modo local: las cuentas se guardan solo en este navegador.':'';
-    m.classList.toggle('hidden',modo!=='local');
+    m.className='msg info';m.textContent='';
+    m.classList.add('hidden');
     $('lgBtn').disabled=false;
     const s=sess.get();
     if(s){try{const a=await store.get('cuentas/'+s);if(a&&a.activo)enter(a)}catch(e){}}

@@ -2563,6 +2563,7 @@ function renderPlan(){
     if(pk==='GEST'&&S.comorb&&comorbList().length)h+='<div class="alert amber"><b>Gestante con comorbilidad:</b> el material de hidratación usa un reto de <b>250 mL en 15–30 min</b> con monitoreo cada 15 min (en lugar de 10 mL/kg).</div>';
     if(pk==='AM')h+='<p><b>Adulto mayor (≥60 años) o con comorbilidad:</b> reto de <b>250 mL en 15–30 minutos</b>, con monitoreo clínico constante.<br><b>Si no mejora</b> (persisten los signos de choque y no hay sobrecarga): repita el reto de 250 mL en 15–30 min (2.º y 3.er reto), continúe los líquidos según requiera y valore inotrópicos.<br><b>Si mejora:</b> 5 mL/kg/h por 1–2 h, 4 mL/kg/h por 4–6 h, 3 mL/kg/h por 2–4 h y 2 mL/kg/h por 24–48 h, con monitoreo cada hora.</p>';
     else h+='<p><b>Si mejora</b> (desaparecen los signos de choque y la diuresis es ≥1 mL/kg/h; en niños 1,5–2): baje el ritmo según la tabla.<br><b>Si no mejora:</b> repita el bolo (2.º y 3.er bolo), descarte sangrado oculto y considere inotrópico.</p>';
+    h+='<p><b>Monitoreo:</b> clínico cada hora y balance hídrico. Cada hora mientras haya signos de alarma o hasta la dosis de mantenimiento; luego cada 2 h. Balance hídrico como máximo a las 4–6 h; verificar flujo urinario cada 2–4 h.</p>';
     h+=flujoUri(c);
     h+='<h3 style="margin-top:14px">Escalonado de líquidos (pasos 2 a 5)</h3>';
     h+=schemeTable(cSch,c,w,S.planHydro.step,{reeval:true,part:'escalon'});
@@ -3098,6 +3099,17 @@ const avisarApp=accion=>window.parent.postMessage({fuente:'codigodengue',accion}
 function sesionApp(){
   try{const t=sessionStorage.getItem('dengue_sesion');return t?JSON.parse(t):null}catch(e){return null}
 }
+/** Sesión del aplicativo Angular (mismo origen): en iframe usa la pestaña padre. */
+function sesionDesdeApp(){
+  if(EMBEBIDO){
+    try{const t=window.parent.sessionStorage.getItem('dengue_sesion');return t?JSON.parse(t):null}catch(e){return null}
+  }
+  return sesionApp();
+}
+function irLoginApp(){
+  const url=(location.origin||'')+'/login';
+  try{if(EMBEBIDO&&window.parent&&window.parent!==window)window.parent.location.replace(url);else location.replace(url)}catch(e){location.replace(url)}
+}
 function irBuzonApp(vista){
   const q=vista?'?vista='+encodeURIComponent(vista):'';
   const dest=(location.origin||'')+'/sugerencias'+q;
@@ -3426,14 +3438,21 @@ async function adminAct(b){
 /* ---- arranque ---- */
 if(EMBEBIDO){
   document.querySelector('header').classList.add('hidden');
-  const rol=params.get('rol')==='ADMIN'?'admin':'usuario';
-  enter({dni:params.get('usuario')||'',rol,mustChange:false,activo:true});
+  const s=sesionDesdeApp();
+  if(!s||!s.token){irLoginApp();return}
+  const rol=s.rol==='ADMIN'?'admin':'usuario';
+  enter({dni:s.usuario||'',rol,mustChange:!!s.debe_cambiar_clave,activo:true});
 }else{
   (async()=>{
+    /* En el sitio publicado (/guia/…), el ingreso oficial es /login (Angular + API); no mostrar ingreso local ni avisos. */
+    if(EN_SITIO_APP()&&!EMBEBIDO){
+      location.replace((location.origin||'')+'/login');
+      return;
+    }
     await initStore();
     const m=$('lgMsg');
-    m.className='msg info';m.textContent=modo==='local'?'Modo local: las cuentas se guardan solo en este navegador.':'';
-    m.classList.toggle('hidden',modo!=='local');
+    m.className='msg info';m.textContent='';
+    m.classList.add('hidden');
     $('lgBtn').disabled=false;
     const s=sess.get();
     if(s){try{const a=await store.get('cuentas/'+s);if(a&&a.activo)enter(a)}catch(e){}}
