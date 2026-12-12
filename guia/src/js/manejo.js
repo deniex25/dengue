@@ -4,7 +4,7 @@
 'use strict';
 const { $ } = CD;
 const COMORB=[['hta','Hipertensión arterial'],['dm','Diabetes'],['asma','Asma'],['erc','Enfermedad renal crónica'],['hep','Hepatopatía'],['gas','Gastritis o úlcera'],['acoag','Uso de anticoagulantes'],['otra','Otra comorbilidad relevante']];
-const GRAVE=[['choque','Choque: pulso débil, llenado capilar >2 s, frialdad, PA baja o presión de pulso ≤20'],['sdr','Dificultad respiratoria por fuga de plasma'],['sang','Sangrado grave (caída brusca de hemoglobina, alteración hemodinámica)'],['organo','Daño de órgano: TGO/TGP ≥1000, Glasgow <15, convulsiones, miocarditis']];
+const GRAVE=[['choque','Choque: pulso débil, llenado capilar >2 s, frialdad, PA baja, presión de pulso ≤20 o caída sistólica >30 mmHg'],['sdr','Dificultad respiratoria por fuga de plasma'],['sang','Sangrado grave: hematemesis, metrorragia voluminosa, melena, sangrado de SNC, caída de hemoglobina >2 % o alteración hemodinámica'],['conciencia','Trastorno de la conciencia (sensorio grave: Glasgow ≤12)'],['organo','Daño de órgano: TGO/TGP ≥1000, convulsiones, miocarditis']];
 const ALARMA=[['dolor','Dolor abdominal intenso y continuo'],['vom','Vómitos persistentes'],['mucosa','Sangrado de mucosas o piel'],['letargia','Letargia o irritabilidad'],['derrame','Derrame seroso (ascitis, pleural)'],['lipo','Hipotensión postural'],['hepato','Hepatomegalia >2 cm'],['hto','Hematocrito en aumento progresivo']];
 const RIESGO=[['social','Riesgo social: vive solo, lejos o sin transporte'],['novo','No tolera la vía oral'],['oliguria','Orina menos de 1 vez cada 6 h']];
 const NAMES={A:'Grupo A · Sin alarma, sin riesgo',B1:'Grupo B1 · Sin alarma, con riesgo',B2:'Grupo B2 · Con signos de alarma',C:'Grupo C · Dengue grave'};
@@ -14,10 +14,10 @@ const ESQ={
  B2_ADU:[[10,10,'1 h (carga inicial)'],[5,7,'2–4 h'],[3,5,'2–4 h'],[2,4,'24 h']],
  B2_NINO:[[5,7,'1 h (carga inicial)'],[3,5,'2–4 h'],[2,3,'2–4 h'],[2,3,'24–48 h']],
  B2_AM:[[5,5,'1 h (carga inicial)'],[4,4,'2–4 h'],[3,3,'2–4 h'],[2,2,'24–48 h']],
- C_ADU:[['bolo',20,0,'15–30 min'],[10,10,'1–2 h'],[5,7,'2–4 h'],[3,5,'2–4 h'],[2,4,'24–48 h']],
- C_NINO:[['bolo',20,0,'15–30 min'],[10,10,'1 h'],[5,7,'1–2 h'],[3,5,'2–4 h'],[2,3,'24–48 h']],
- C_GEST:[['bolo',10,0,'15–30 min'],[10,10,'1–2 h'],[5,7,'4–6 h'],[3,5,'2–4 h'],[2,4,'24–48 h']],
- C_AM:[['bolo',250,1,'15–30 min'],[5,5,'1–2 h'],[4,4,'4–6 h'],[3,3,'2–4 h'],[2,2,'24–48 h']]
+ C_ADU:[['bolo',20,0,'15–30 min'],[10,10,'1–2 h'],[5,7,'2–4 h'],[3,5,'2–4 h'],[2,4,'6 h']],
+ C_NINO:[['bolo',20,0,'15–30 min'],[10,10,'1 h'],[5,7,'1–2 h'],[3,5,'2–4 h'],[2,3,'6 h']],
+ C_GEST:[['bolo',10,0,'15–30 min'],[10,10,'1–2 h'],[5,7,'4–6 h'],[3,5,'2–4 h'],[2,4,'6 h']],
+ C_AM:[['bolo',250,1,'15–30 min'],[5,5,'1–2 h'],[4,4,'4–6 h'],[3,3,'2–4 h'],[2,2,'6 h']]
 };
 
 
@@ -26,7 +26,7 @@ const A12={"F":{"<7d":[62.5,42.1,71.8,50.5,81.1,58.9,48.9,57.6,66.3],"8-30d":[69
 /* Tabla 20 (1-17 años): h = alturas de los percentiles 5,10,25,50,75,90,95 (cm); pas/pad por percentil de presión (50,90,95,q=95+12) */
 const T20={"1":{"h":[77.2,78.3,80.2,82.4,84.6,86.7,87.9],"pas":{"50":[85.0,85.0,86.0,86.0,87.0,88.0,88.0],"90":[98.0,99.0,99.0,100.0,100.0,101.0,101.0],"95":[102.0,102.0,103.0,103.0,104.0,105.0,105.0],"q":[114.0,114.0,115.0,115.0,116.0,117.0,117.0]},"pad":{"50":[40.0,40.0,40.0,41.0,41.0,42.0,42.0],"90":[52.0,52.0,53.0,53.0,54.0,54.0,54.0],"95":[54.0,54.0,55.0,55.0,56.0,57.0,57.0],"q":[66.0,66.0,67.0,67.0,68.0,69.0,69.0]}},"2":{"h":[86.1,87.4,89.6,92.1,94.7,97.1,98.5],"pas":{"50":[87.0,87.0,88.0,89.0,89.0,90.0,91.0],"90":[100.0,100.0,101.0,102.0,103.0,103.0,104.0],"95":[104.0,105.0,105.0,106.0,107.0,107.0,108.0],"q":[116.0,117.0,117.0,118.0,119.0,119.0,120.0]},"pad":{"50":[43.0,43.0,44.0,44.0,45.0,46.0,46.0],"90":[55.0,55.0,56.0,56.0,57.0,58.0,58.0],"95":[57.0,58.0,58.0,59.0,60.0,61.0,61.0],"q":[69.0,70.0,70.0,71.0,72.0,73.0,73.0]}},"3":{"h":[92.5,93.9,96.3,99.0,101.8,104.3,105.8],"pas":{"50":[88.0,89.0,89.0,90.0,91.0,92.0,92.0],"90":[101.0,102.0,102.0,103.0,104.0,105.0,105.0],"95":[106.0,106.0,107.0,107.0,108.0,109.0,109.0],"q":[118.0,118.0,119.0,119.0,120.0,121.0,121.0]},"pad":{"50":[45.0,46.0,46.0,47.0,48.0,49.0,49.0],"90":[58.0,58.0,59.0,59.0,60.0,61.0,61.0],"95":[60.0,61.0,61.0,62.0,63.0,64.0,64.0],"q":[72.0,73.0,73.0,74.0,75.0,76.0,76.0]}},"4":{"h":[98.5,100.2,102.9,105.9,108.9,111.5,113.2],"pas":{"50":[90.0,90.0,91.0,92.0,93.0,94.0,94.0],"90":[102.0,103.0,104.0,105.0,105.0,106.0,107.0],"95":[107.0,107.0,108.0,108.0,109.0,110.0,110.0],"q":[119.0,119.0,120.0,120.0,121.0,122.0,122.0]},"pad":{"50":[48.0,49.0,49.0,50.0,51.0,52.0,52.0],"90":[60.0,61.0,62.0,62.0,63.0,64.0,64.0],"95":[63.0,64.0,65.0,66.0,67.0,67.0,68.0],"q":[75.0,76.0,77.0,78.0,79.0,79.0,80.0]}},"5":{"h":[104.4,106.2,109.1,112.4,115.7,118.6,120.3],"pas":{"50":[91.0,92.0,93.0,94.0,95.0,96.0,96.0],"90":[103.0,104.0,105.0,106.0,107.0,108.0,108.0],"95":[107.0,108.0,109.0,109.0,110.0,111.0,112.0],"q":[119.0,120.0,121.0,121.0,122.0,123.0,124.0]},"pad":{"50":[51.0,51.0,52.0,53.0,54.0,55.0,55.0],"90":[63.0,64.0,65.0,65.0,66.0,67.0,67.0],"95":[66.0,67.0,68.0,69.0,70.0,70.0,71.0],"q":[78.0,79.0,80.0,81.0,82.0,82.0,83.0]}},"6":{"h":[110.3,112.2,115.3,118.9,122.4,125.6,127.5],"pas":{"50":[93.0,93.0,94.0,95.0,96.0,97.0,98.0],"90":[105.0,105.0,106.0,107.0,109.0,110.0,110.0],"95":[108.0,109.0,110.0,111.0,112.0,113.0,114.0],"q":[120.0,121.0,122.0,123.0,124.0,125.0,126.0]},"pad":{"50":[54.0,54.0,55.0,56.0,57.0,57.0,58.0],"90":[66.0,66.0,67.0,68.0,68.0,69.0,69.0],"95":[69.0,70.0,70.0,71.0,72.0,72.0,73.0],"q":[81.0,82.0,82.0,83.0,84.0,84.0,85.0]}},"7":{"h":[116.1,118.0,121.4,125.1,128.9,132.4,134.5],"pas":{"50":[94.0,94.0,95.0,97.0,98.0,98.0,99.0],"90":[106.0,107.0,108.0,109.0,110.0,111.0,111.0],"95":[110.0,110.0,111.0,112.0,114.0,115.0,116.0],"q":[122.0,122.0,123.0,124.0,126.0,127.0,128.0]},"pad":{"50":[56.0,56.0,57.0,58.0,58.0,59.0,59.0],"90":[68.0,68.0,69.0,70.0,70.0,71.0,71.0],"95":[71.0,71.0,72.0,73.0,73.0,74.0,74.0],"q":[83.0,83.0,84.0,85.0,85.0,86.0,86.0]}},"8":{"h":[121.4,123.5,127.0,131.0,135.1,138.8,141.0],"pas":{"50":[95.0,96.0,97.0,98.0,99.0,99.0,100.0],"90":[107.0,108.0,109.0,110.0,111.0,112.0,112.0],"95":[111.0,112.0,112.0,114.0,115.0,116.0,117.0],"q":[123.0,124.0,124.0,126.0,127.0,128.0,129.0]},"pad":{"50":[57.0,57.0,58.0,59.0,59.0,60.0,60.0],"90":[69.0,70.0,70.0,71.0,72.0,72.0,73.0],"95":[72.0,73.0,73.0,74.0,75.0,75.0,75.0],"q":[84.0,85.0,85.0,86.0,87.0,87.0,87.0]}},"9":{"h":[126.0,128.3,132.1,136.3,140.7,144.7,147.1],"pas":{"50":[96.0,97.0,98.0,99.0,100.0,101.0,101.0],"90":[107.0,108.0,109.0,110.0,112.0,113.0,114.0],"95":[112.0,112.0,113.0,115.0,116.0,118.0,119.0],"q":[124.0,124.0,125.0,127.0,128.0,130.0,131.0]},"pad":{"50":[57.0,58.0,59.0,60.0,61.0,62.0,62.0],"90":[70.0,71.0,72.0,73.0,74.0,74.0,74.0],"95":[74.0,74.0,75.0,76.0,76.0,77.0,77.0],"q":[86.0,86.0,87.0,88.0,88.0,89.0,89.0]}},"10":{"h":[130.2,132.7,136.7,141.3,145.9,150.1,152.7],"pas":{"50":[97.0,98.0,99.0,100.0,101.0,102.0,103.0],"90":[108.0,109.0,111.0,112.0,113.0,115.0,116.0],"95":[112.0,113.0,114.0,116.0,118.0,120.0,121.0],"q":[124.0,125.0,126.0,128.0,130.0,132.0,133.0]},"pad":{"50":[59.0,60.0,61.0,62.0,63.0,63.0,64.0],"90":[72.0,73.0,74.0,74.0,75.0,75.0,76.0],"95":[76.0,76.0,77.0,77.0,78.0,78.0,78.0],"q":[88.0,88.0,89.0,89.0,90.0,90.0,90.0]}},"11":{"h":[134.7,137.3,141.5,146.4,151.3,155.8,158.6],"pas":{"50":[99.0,99.0,101.0,102.0,103.0,104.0,106.0],"90":[110.0,111.0,112.0,114.0,116.0,117.0,118.0],"95":[114.0,114.0,116.0,118.0,120.0,123.0,124.0],"q":[126.0,126.0,128.0,130.0,132.0,135.0,136.0]},"pad":{"50":[61.0,61.0,62.0,63.0,63.0,63.0,63.0],"90":[74.0,74.0,75.0,75.0,75.0,76.0,76.0],"95":[77.0,78.0,78.0,78.0,78.0,78.0,78.0],"q":[89.0,90.0,90.0,90.0,90.0,90.0,90.0]}},"12":{"h":[140.3,143.0,147.5,152.7,157.9,162.6,165.5],"pas":{"50":[101.0,101.0,102.0,104.0,106.0,108.0,109.0],"90":[113.0,114.0,115.0,117.0,119.0,121.0,122.0],"95":[116.0,117.0,118.0,121.0,124.0,126.0,128.0],"q":[128.0,129.0,130.0,133.0,136.0,138.0,140.0]},"pad":{"50":[61.0,62.0,62.0,62.0,62.0,63.0,63.0],"90":[75.0,75.0,75.0,75.0,75.0,76.0,76.0],"95":[78.0,78.0,78.0,78.0,78.0,79.0,79.0],"q":[90.0,90.0,90.0,90.0,90.0,91.0,91.0]}},"13":{"h":[147.0,150.0,154.9,160.3,165.7,170.5,173.4],"pas":{"50":[103.0,104.0,105.0,108.0,110.0,111.0,112.0],"90":[115.0,116.0,118.0,121.0,124.0,126.0,126.0],"95":[119.0,120.0,122.0,125.0,128.0,130.0,131.0],"q":[131.0,132.0,134.0,137.0,140.0,142.0,143.0]},"pad":{"50":[61.0,60.0,61.0,62.0,63.0,64.0,65.0],"90":[74.0,74.0,74.0,75.0,76.0,77.0,77.0],"95":[78.0,78.0,78.0,78.0,80.0,81.0,81.0],"q":[90.0,90.0,90.0,90.0,92.0,93.0,93.0]}},"14":{"h":[153.8,156.9,162.0,167.5,172.7,177.4,180.1],"pas":{"50":[105.0,106.0,109.0,111.0,112.0,113.0,113.0],"90":[119.0,120.0,123.0,126.0,127.0,128.0,129.0],"95":[123.0,125.0,127.0,130.0,132.0,133.0,134.0],"q":[135.0,137.0,139.0,142.0,144.0,145.0,146.0]},"pad":{"50":[60.0,60.0,62.0,64.0,65.0,66.0,67.0],"90":[74.0,74.0,75.0,77.0,78.0,79.0,80.0],"95":[77.0,78.0,79.0,81.0,82.0,83.0,84.0],"q":[89.0,90.0,91.0,93.0,94.0,95.0,96.0]}},"15":{"h":[159.0,162.0,166.9,172.2,177.2,181.6,184.2],"pas":{"50":[108.0,110.0,112.0,113.0,114.0,114.0,114.0],"90":[123.0,124.0,126.0,128.0,129.0,130.0,130.0],"95":[127.0,129.0,131.0,132.0,134.0,135.0,135.0],"q":[139.0,141.0,143.0,144.0,146.0,147.0,147.0]},"pad":{"50":[61.0,62.0,64.0,65.0,66.0,67.0,68.0],"90":[75.0,76.0,78.0,79.0,80.0,81.0,81.0],"95":[78.0,79.0,81.0,83.0,84.0,85.0,85.0],"q":[90.0,91.0,93.0,95.0,96.0,97.0,97.0]}},"16":{"h":[162.1,165.0,169.6,174.6,179.5,183.8,186.4],"pas":{"50":[111.0,112.0,114.0,115.0,115.0,116.0,116.0],"90":[126.0,127.0,128.0,129.0,131.0,131.0,132.0],"95":[130.0,131.0,133.0,134.0,135.0,136.0,137.0],"q":[142.0,143.0,145.0,146.0,147.0,148.0,149.0]},"pad":{"50":[63.0,64.0,66.0,67.0,68.0,69.0,69.0],"90":[77.0,78.0,79.0,80.0,81.0,82.0,82.0],"95":[80.0,81.0,83.0,84.0,85.0,86.0,86.0],"q":[92.0,93.0,95.0,96.0,97.0,98.0,98.0]}},"17":{"h":[163.8,166.5,170.9,175.8,180.7,184.9,187.5],"pas":{"50":[114.0,115.0,116.0,117.0,117.0,118.0,118.0],"90":[128.0,129.0,130.0,131.0,132.0,133.0,134.0],"95":[132.0,133.0,134.0,135.0,137.0,138.0,138.0],"q":[144.0,145.0,146.0,147.0,149.0,150.0,150.0]},"pad":{"50":[65.0,66.0,67.0,68.0,69.0,70.0,70.0],"90":[78.0,79.0,80.0,81.0,82.0,82.0,83.0],"95":[81.0,82.0,84.0,85.0,86.0,86.0,87.0],"q":[93.0,94.0,96.0,97.0,98.0,98.0,99.0]}}};
 const NONE_KEY='__ninguna__';
-let S={step:1,know:'si',grupo:'',gruposel:'',comorb:{},grave:{},alarma:{},riesgo:{},planHydro:null};
+let S={step:1,grupo:'',comorb:{},grave:{},alarma:{},riesgo:{},planHydro:null,shockAuto:false,concAuto:false};
 let CAL=null;
 
 /* ---------- utilidades ---------- */
@@ -39,6 +39,10 @@ const pesoIdealAdulto=(sexo,talla)=>(sexo==='F'?45.5:50)+0.91*(talla-152.4);
 function keysLista(list){return list.map(([k])=>k)}
 function listaContestada(store,list){if(store[NONE_KEY])return true;return keysLista(list).some(k=>store[k])}
 function listaConMarca(store,list){return keysLista(list).some(k=>store[k])}
+function clasificacionCompleta(){
+  return listaContestada(S.grave,GRAVE)&&listaContestada(S.alarma,ALARMA)
+    &&listaContestada(S.riesgo,RIESGO)&&listaContestada(S.comorb,COMORB);
+}
 function chk(container,list,store,cb){
   const el=$(container);el.innerHTML='';
   const keys=keysLista(list);
@@ -47,23 +51,21 @@ function chk(container,list,store,cb){
     if(store[NONE_KEY])keys.forEach(k=>{store[k]=false});
   };
   list.forEach(([k,t])=>{
-    const l=document.createElement('label');l.className='chk'+(store[k]?' on':'');
+    const l=document.createElement('label');l.className='chk';
     l.innerHTML='<input type="checkbox"'+(store[k]?' checked':'')+'><span>'+t+'</span>';
     l.querySelector('input').addEventListener('change',e=>{
       store[k]=e.target.checked;
       if(e.target.checked)store[NONE_KEY]=false;
-      l.classList.toggle('on',e.target.checked);
-      const noneLbl=el.querySelector('label[data-none]');if(noneLbl){noneLbl.classList.remove('on');const ni=noneLbl.querySelector('input');if(ni)ni.checked=false}
+      const noneLbl=el.querySelector('label[data-none]');if(noneLbl){const ni=noneLbl.querySelector('input');if(ni)ni.checked=false}
       cb&&cb();
     });
     el.appendChild(l);
   });
-  const none=document.createElement('label');none.className='chk'+(store[NONE_KEY]?' on':'');none.dataset.none='1';
+  const none=document.createElement('label');none.className='chk';none.dataset.none='1';
   none.innerHTML='<input type="checkbox" data-none="1"'+(store[NONE_KEY]?' checked':'')+'><span><b>Ninguna / no tiene</b></span>';
   none.querySelector('input').addEventListener('change',e=>{
     syncNone();
-    none.classList.toggle('on',e.target.checked);
-    if(e.target.checked)el.querySelectorAll('label.chk:not([data-none])').forEach(lb=>{lb.classList.remove('on');const i=lb.querySelector('input');if(i)i.checked=false});
+    if(e.target.checked)el.querySelectorAll('label.chk:not([data-none])').forEach(lb=>{const i=lb.querySelector('input');if(i)i.checked=false});
     cb&&cb();
   });
   el.appendChild(none);
@@ -72,6 +74,35 @@ function holliday(w){return 4*Math.min(w,10)+2*Math.min(Math.max(w-10,0),10)+1*M
 
 
 function pulsoCortoPre(pp){return pp!==null&&pp<=20}
+/** Rangos orientativos de FC y FR por edad (lpm / rpm) para alertas en paso 1. */
+function rangosFcFr(ageY){
+  if(ageY<1)return{fc:[100,160],fr:[30,60],lbl:'lactante'};
+  if(ageY<3)return{fc:[90,150],fr:[24,40],lbl:'1–2 años'};
+  if(ageY<6)return{fc:[80,140],fr:[22,34],lbl:'3–5 años'};
+  if(ageY<12)return{fc:[70,120],fr:[18,30],lbl:'6–11 años'};
+  if(ageY<18)return{fc:[60,100],fr:[12,26],lbl:'12–17 años'};
+  return{fc:[60,100],fr:[12,20],lbl:'adulto'};
+}
+function evalGcs(e,v,m){
+  if(e===''||v===''||m==='')return null;
+  const E=+e,V=+v,M=+m,t=E+V+M;
+  let niv='',det='';
+  if(t>13){niv='Leve';det='coma suele durar menos de 20 min'}
+  else if(t>=9){niv='Moderado';det='coma mayor de 20 min y menor de 6 h tras admisión'}
+  else{niv='Grave o severa';det='coma mayor de 6 h tras admisión'}
+  return{total:t,niv,det,E,V,M};
+}
+function evalTopesVitales(c){
+  const a=[];
+  if(c.pas!==null&&(c.pas<90||c.pas>180))a.push(c.pas<90?'PAS baja ('+c.pas+' mmHg)':'PAS muy elevada ('+c.pas+' mmHg)');
+  if(c.pad!==null&&(c.pad<60||c.pad>110))a.push(c.pad<60?'PAD baja ('+c.pad+' mmHg)':'PAD muy elevada ('+c.pad+' mmHg)');
+  if(c.llen!==null&&c.llen>2)a.push('Llenado capilar prolongado ('+c.llen+' s; normal &lt;2 s)');
+  if(c.temp!==null){if(c.temp>=38)a.push('Fiebre (T '+c.temp.toString().replace('.',',')+' °C)');else if(c.temp<36)a.push('Hipotermia o temperatura baja (T '+c.temp.toString().replace('.',',')+' °C)')}
+  const rg=rangosFcFr(c.ageY);
+  if(c.fc!==null){if(c.fc<rg.fc[0])a.push('FC baja ('+c.fc+' lpm; esperado '+rg.fc[0]+'–'+rg.fc[1]+' en '+rg.lbl+')');else if(c.fc>rg.fc[1])a.push('FC alta ('+c.fc+' lpm; esperado '+rg.fc[0]+'–'+rg.fc[1]+' en '+rg.lbl+')')}
+  if(c.fr!==null){if(c.fr<rg.fr[0])a.push('FR baja ('+c.fr+' rpm; esperado '+rg.fr[0]+'–'+rg.fr[1]+' en '+rg.lbl+')');else if(c.fr>rg.fr[1])a.push('FR alta ('+c.fr+' rpm; esperado '+rg.fr[0]+'–'+rg.fr[1]+' en '+rg.lbl+')')}
+  return a;
+}
 function a12Row(ageY,sexo,dias){
   const t=A12[sexo==='F'?'F':'M'];
   if(dias!==null&&dias<=7)return{k:'<7 días',v:t['<7d']};
@@ -119,14 +150,16 @@ function whoBmi(sexo,ageY,imc){
 function calc(){
   const edad=num('edad'),peso=num('peso'),talla=num('talla'),fis=$('fis').value;
   const furStr=$('fur').value,pesoPre=num('pesoPre');
-  const pas=num('pas'),pad=num('pad'),llen=num('llen');
+  const pas=num('pas'),pad=num('pad'),pasPre=num('pasPre'),llen=num('llen');
+  const gcsE=$('gcsE').value,gcsV=$('gcsV').value,gcsM=$('gcsM').value;
+  const gcs=evalGcs(gcsE,gcsV,gcsM);
   if(edad===null||peso===null||!fis){return null}
   const u=$('edadU').value;const ageY=u==='m'?edad/12:(u==='d'?edad/365:edad);
   const sexo=$('sexo').value, gest=$('gest').checked&&sexo==='F';
   const hoy=new Date();hoy.setHours(0,0,0,0);
   const f=new Date(fis+'T00:00:00');
   const dia=Math.max(1,Math.round((hoy-f)/864e5)+1);
-  const nino=ageY<18, am=ageY>65;
+  const nino=ageY<18, am=ageY>=60;
   let pam=null,pp=null;
   if(pas!==null&&pad!==null){pam=(pas+2*pad)/3;pp=pas-pad}
   let imc=null,imcTxt='';
@@ -168,7 +201,8 @@ function calc(){
   }
   const pulsoCorto=(pp!==null&&pp<=20);
   const llenLento=(llen!==null&&llen>2);
-  const choqueSug=hipot||pulsoCorto||llenLento;
+  const caidaPas=(pasPre!==null&&pas!==null&&(pasPre-pas)>=30);
+  const choqueSug=hipot||pulsoCorto||llenLento||caidaPas;
   let pesoCalc=peso,pesoNota='Peso real';
   if(gest){
     if(imcPre!==null&&imcPre>=25&&talla){const pi=pesoIdealAdulto('F',talla);const rate=imcPre>=30?0.22:0.28;let gan=null,gtxt='';
@@ -195,7 +229,7 @@ function calc(){
   }
   let pci=null;if(!nino&&talla)pci=Math.round(pesoIdealAdulto(sexo,talla)*10)/10;
   const fase=dia<=3?'Febril':dia<=6?'Crítica':'Recuperación';
-  return{edad,ageY,peso,talla,sexo,gest,nino,am,dia,fase,pam,pp,imc,imcTxt,hipot,pulsoCorto,llenLento,choqueSug,pesoCalc,pesoNota,pas,pad,llen,presEst,presDet,t20,pci,who,hta,ga,imcPre,ganancia,pesoPre,
+  return{edad,ageY,peso,talla,sexo,gest,nino,am,dia,fase,pam,pp,imc,imcTxt,hipot,pulsoCorto,llenLento,caidaPas,choqueSug,pesoCalc,pesoNota,pas,pad,pasPre,llen,presEst,presDet,t20,pci,who,hta,ga,imcPre,ganancia,pesoPre,gcs,
          fc:num('fc'),fr:num('fr'),temp:num('temp'),fis};
 }
 function kpi(l,v,cls){return '<div class="kpi '+(cls||'')+'"><b>'+v+'</b><span>'+l+'</span></div>'}
@@ -228,8 +262,16 @@ function renderCalc(){
   if(c.who)h+='<div class="small" style="margin-top:4px"><b>Peso (OMS):</b> IMC '+r1(c.imc)+' kg/m² (mediana para su edad y sexo: '+r1(c.who.mediana)+'). Puntaje z '+r1(c.who.z)+' · percentil '+(c.who.pct<1?'&lt;1':(c.who.pct>99?'&gt;99':r1(c.who.pct)))+'. '+c.who.ref+'.</div>';
   if(c.ga&&c.ga.bad)h+='<div class="alert amber">Revise la fecha de última regla: da una edad gestacional fuera de lo esperable.</div>';
   if(c.pci!==null)h+='<div class="small" style="margin-top:4px"><b>Peso:</b> peso corporal ideal estimado '+fmt(c.pci)+' kg (Anexo 18 y 19); '+(c.gest?'la paciente pesa ahora ':'el paciente pesa ')+Math.round(c.peso/c.pci*100)+' % del ideal.'+(c.gest?(c.pesoCalc!==c.peso?' Por sobrepeso u obesidad pregestacional, los líquidos se calculan con el peso ideal.':''):' En sobrepeso u obesidad los líquidos se calculan con el peso ideal.')+'</div>';
-  h+='<div class="small" style="margin-top:4px">'+c.pesoNota+'.'+(c.nino?' Niño (&lt;18 años).':'')+(c.am?' Adulto mayor (&gt;65 años).':'')+(c.gest?' Gestante'+(c.ga?' de '+c.ga.w+' semanas y '+c.ga.d+' días ('+c.ga.tri+'.º trimestre).':'.'):'')+'</div>';
-  if(c.choqueSug)h+='<div class="alert"><b>Posibles signos de choque:</b> '+[c.hipot?'hipotensión ('+(c.nino?'según Anexo 12':'PAS &lt;90, PAD &lt;60 o PAM &lt;70')+')':'',c.pulsoCorto?'presión de pulso ≤20':'',c.llenLento?'llenado capilar &gt;2 s':''].filter(Boolean).join(', ')+'. Valore de inmediato; si se confirma, es Grupo C.</div>';
+  h+='<div class="small" style="margin-top:4px">'+c.pesoNota+'.'+(c.nino?' Niño (&lt;18 años).':'')+(c.am?' Adulto mayor (≥60 años).':'')+(c.gest?' Gestante'+(c.ga?' de '+c.ga.w+' semanas y '+c.ga.d+' días ('+c.ga.tri+'.º trimestre).':'.'):'')+'</div>';
+  if(c.gcs)h+='<div class="small" style="margin-top:4px"><b>Glasgow:</b> '+c.gcs.total+'/15 · alteración '+c.gcs.niv.toLowerCase()+' ('+c.gcs.det+').'+(c.gcs.total<=12?' <b>Valorar trastorno de la conciencia en P1.</b>':'')+'</div>';
+  const topes=evalTopesVitales(c);
+  if(topes.length)h+='<div class="alert amber" style="margin-top:6px"><b>Signos vitales fuera del rango esperado:</b> '+topes.join(' · ')+'.</div>';
+  if(c.fc!==null||c.fr!==null){
+    const rg=rangosFcFr(c.ageY);
+    const fcTxt=c.fc!==null?c.fc+' lpm':'—',frTxt=c.fr!==null?c.fr+' rpm':'—';
+    h+='<div class="small" style="margin-top:4px"><b>FC / FR:</b> '+fcTxt+' / '+frTxt+' (referencia '+rg.lbl+': FC '+rg.fc[0]+'–'+rg.fc[1]+', FR '+rg.fr[0]+'–'+rg.fr[1]+').</div>';
+  }
+  if(c.choqueSug)h+='<div class="alert"><b>Posibles signos de choque:</b> '+[c.hipot?'hipotensión ('+(c.nino?'según Anexo 12':'PAS &lt;90, PAD &lt;60 o PAM &lt;70')+')':'',c.pulsoCorto?'presión de pulso ≤20':'',c.llenLento?'llenado capilar &gt;2 s':'',c.caidaPas?'caída sistólica ≥30 mmHg (PAS previa '+c.pasPre+' → actual '+c.pas+')':''].filter(Boolean).join(', ')+'. Valore de inmediato; si se confirma, es Grupo C.</div>';
   if(c.dia>=3&&c.dia<=7)h+='<div class="alert amber">El día '+c.dia+' está cerca del paso de la fase febril a la crítica: vigile los signos de alarma, sobre todo al caer la fiebre.</div>';
   $('calcOut').innerHTML=h;
   drawChart(c.dia);
@@ -264,62 +306,45 @@ function autoRisk(c){
   const r=[];
   if(c.gest)r.push('Gestante');
   if(c.ageY<1)r.push('Menor de 1 año');
-  if(c.ageY>65)r.push('Mayor de 65 años');
+  if(c.ageY>=60)r.push('Adulto mayor (≥60 años)');
   if(!c.nino&&c.imc!==null&&c.imc>=40)r.push('Obesidad mórbida (IMC ≥40)');
   return r;
 }
 function comorbList(){return COMORB.filter(([k])=>S.comorb[k]&&k!==NONE_KEY).map(([,t])=>t)}
 function computeGroup(){
-  if(!CAL)return null;
-  if(S.know==='si'){return S.gruposel?{g:S.gruposel,why:'Seleccionado por el médico'}:null}
-  if(!listaContestada(S.grave,GRAVE))return null;
+  if(!CAL||!clasificacionCompleta())return null;
   if(listaConMarca(S.grave,GRAVE))return{g:'C',why:'Signo de gravedad: '+GRAVE.filter(([k])=>S.grave[k]).map(([,t])=>t.split(':')[0]).join(', ')};
-  if(!listaContestada(S.alarma,ALARMA))return null;
   if(listaConMarca(S.alarma,ALARMA))return{g:'B2',why:'Signo de alarma: '+ALARMA.filter(([k])=>S.alarma[k]).map(([,t])=>t.toLowerCase()).join(', ')};
-  if(!listaContestada(S.riesgo,RIESGO))return null;
-  if(!listaContestada(S.comorb,COMORB))return null;
   const ar=autoRisk(CAL),cm=comorbList(),rk=RIESGO.filter(([k])=>S.riesgo[k]).map(([,t])=>t.split(':')[0].toLowerCase());
   const all=ar.concat(cm,rk);
   if(all.length)return{g:'B1',why:'Factor de riesgo: '+all.join(', ')};
   return{g:'A',why:'Sin signos de gravedad ni de alarma, sin factores de riesgo'};
 }
 function renderClass(){
-  const know=S.know==='si';
-  $('knownBox').classList.toggle('hidden',!know);$('unknownBox').classList.toggle('hidden',know);
-  document.querySelectorAll('#knowSeg label').forEach(l=>l.classList.toggle('on',l.querySelector('input').value===S.know));
-  if(know){
-    const crit={A:'Tolera la vía oral · orina al menos 1 vez cada 6 h · sin signos de alarma · sin comorbilidad ni riesgo social.',
-      B1:'Gestante, <1 año o >65 años · obesidad mórbida · comorbilidad · riesgo social · no tolera la vía oral u orina menos de 1 vez cada 6 h. Basta con uno.',
-      B2:'Dolor abdominal intenso · vómitos persistentes · sangrado de mucosas o piel · letargia · derrame seroso · hipotensión postural · hepatomegalia >2 cm · hematocrito en aumento. Basta con uno.',
-      C:'Choque · dificultad respiratoria · sangrado grave · daño de órgano.'};
-    $('knownCrit').innerHTML=S.gruposel?'<b>Criterios:</b> '+crit[S.gruposel]:'';
-    chk('comorbKnown',COMORB,S.comorb,update);
-    if(CAL&&CAL.choqueSug&&S.gruposel&&S.gruposel!=='C')$('knownCrit').innerHTML+='<div class="alert">Los datos del paso 1 sugieren choque. Confirme el grupo antes de continuar.</div>';
-  }else{
-    if(CAL&&CAL.choqueSug&&!S.shockAuto){S.grave.choque=true;S.shockAuto=true}else if(CAL&&!CAL.choqueSug&&S.shockAuto){S.shockAuto=false;S.grave.choque=false}
-    const sg=CAL?[CAL.hipot?'PA baja (hipotensión)':'',CAL.pulsoCorto?'presión de pulso ≤20':'',CAL.llenLento?'llenado capilar >2 s':''].filter(Boolean).join(', '):'';
-    $('shockHint').innerHTML=(CAL&&CAL.choqueSug)?'<div class="alert"><b>Se marcó «Choque» en P1 porque los datos del paso 1 muestran: '+sg+'.</b> Valore al paciente y desmarque si no se confirma.</div>':'';
-    chk('listC',GRAVE,S.grave,()=>{update();renderClass()});
-    chk('listB2',ALARMA,S.alarma,()=>{update();renderClass()});
-    const ar=autoRisk(CAL||{});
-    $('autoRisk').innerHTML=ar.length?'Detectado en los datos: <b>'+ar.join(', ')+'</b>':'';
-    const lst=$('listB1');lst.innerHTML='';
-    const t=document.createElement('div');lst.appendChild(t);
-    const holder=document.createElement('div');holder.id='riskBox';lst.appendChild(holder);
-    chk('riskBox',RIESGO,S.riesgo,update);
-    const h2=document.createElement('div');h2.id='cmBox';const hh=document.createElement('h3');hh.textContent='Comorbilidad';lst.appendChild(hh);lst.appendChild(h2);
-    chk('cmBox',COMORB,S.comorb,update);
-    const gC=anyOf(S.grave),gB=anyOf(S.alarma);
-    $('qB2').classList.toggle('stop',gC);$('qB1').classList.toggle('stop',gC||gB);
-  }
+  if(CAL&&CAL.choqueSug&&!S.shockAuto){S.grave.choque=true;S.shockAuto=true}else if(CAL&&!CAL.choqueSug&&S.shockAuto){S.shockAuto=false;S.grave.choque=false}
+  if(CAL&&CAL.gcs&&CAL.gcs.total<=12&&!S.concAuto){S.grave.conciencia=true;S.concAuto=true}else if(CAL&&(!CAL.gcs||CAL.gcs.total>12)&&S.concAuto){S.concAuto=false;S.grave.conciencia=false}
+  const sg=CAL?[CAL.hipot?'PA baja (hipotensión)':'',CAL.pulsoCorto?'presión de pulso ≤20':'',CAL.llenLento?'llenado capilar >2 s':'',CAL.caidaPas?'caída sistólica ≥30 mmHg':''].filter(Boolean).join(', '):'';
+  $('shockHint').innerHTML=(CAL&&CAL.choqueSug)?'<div class="alert"><b>Se marcó «Choque» en P1 porque los datos del paso 1 muestran: '+sg+'.</b> Valore al paciente y desmarque si no se confirma.</div>':'';
+  $('concHint').innerHTML=(CAL&&CAL.gcs&&CAL.gcs.total<=12)?'<div class="alert"><b>Glasgow '+CAL.gcs.total+':</b> se marcó «Trastorno de la conciencia» en P1. Valore y desmarque si no corresponde.</div>':'';
+  chk('listC',GRAVE,S.grave,()=>{if(!S.grave.choque)S.shockAuto=false;if(!S.grave.conciencia)S.concAuto=false;update();renderClass()});
+  chk('listB2',ALARMA,S.alarma,()=>{update();renderClass()});
+  const ar=autoRisk(CAL||{});
+  $('autoRisk').innerHTML=ar.length?'Detectado en los datos: <b>'+ar.join(', ')+'</b>':'';
+  const lst=$('listB1');lst.innerHTML='';
+  const holder=document.createElement('div');holder.id='riskBox';lst.appendChild(holder);
+  chk('riskBox',RIESGO,S.riesgo,update);
+  const hh=document.createElement('h3');hh.textContent='Comorbilidad';lst.appendChild(hh);
+  const cmBox=document.createElement('div');cmBox.id='cmBox';lst.appendChild(cmBox);
+  chk('cmBox',COMORB,S.comorb,update);
+  const p1Ok=listaContestada(S.grave,GRAVE),p2Ok=listaContestada(S.alarma,ALARMA);
+  $('qB2').classList.toggle('stop',!p1Ok);
+  $('qB1').classList.toggle('stop',!p1Ok||!p2Ok);
   const r=computeGroup();
   let pend='';
-  if(!know){
-    if(!listaContestada(S.grave,GRAVE))pend='Marque P1 o «Ninguna / no tiene».';
-    else if(!listaContestada(S.alarma,ALARMA))pend='Marque P2 o «Ninguna / no tiene».';
-    else if(!listaContestada(S.riesgo,RIESGO))pend='Marque factores de riesgo en P3 o «Ninguna / no tiene».';
-    else if(!listaContestada(S.comorb,COMORB))pend='Marque comorbilidad en P3 o «Ninguna / no tiene».';
-  }
+  if(!listaContestada(S.grave,GRAVE))pend='Marque P1 o «Ninguna / no tiene».';
+  else if(!listaContestada(S.alarma,ALARMA))pend='Marque P2 o «Ninguna / no tiene».';
+  else if(!listaContestada(S.riesgo,RIESGO))pend='Marque factores de riesgo en P3 o «Ninguna / no tiene».';
+  else if(!listaContestada(S.comorb,COMORB))pend='Marque comorbilidad en P3 o «Ninguna / no tiene».';
   $('resumeGrupo').innerHTML=(r?'<div class="banner g-'+r.g+'" style="padding:10px"><b>'+NAMES[r.g]+'</b><div class="small" style="color:var(--ink)">'+r.why+'</div></div>':'')+(pend?'<div class="alert amber" style="margin-top:8px">'+pend+'</div>':'');
   $('to3').disabled=!r;
   if(r)S.grupo=r.g;
@@ -352,20 +377,35 @@ function flujoUri(c){
     },0);
   return h;
 }
-function schemeTable(sch,c,w,activeStep){
-  const unit=c.nino?'microgotas/min (60 gtt/mL)':'gotas/min (macrogoteo 20 gtt/mL)';
+function colGoteoUnit(c){return c.nino?'microgotas/min (60 gts/mL)':'gts/min (macrogoteo 20 gts/mL)'}
+function fmtGoteoCel(lo,hi,c){
+  const suf=c.nino?' microgotas/min':' gts/min';
+  const v=(lo===hi)?String(gtt(lo,c)):(gtt(lo,c)+'–'+gtt(hi,c));
+  return v+suf;
+}
+function schemeTable(sch,c,w,activeStep,opt){
+  let reevalC=false,part='all';
+  if(opt===true)reevalC=true;
+  else if(opt&&typeof opt==='object'){reevalC=!!opt.reeval;part=opt.part||'all';}
   const act=activeStep==null?sch.length-1:activeStep;
-  let h='<div class="tw"><table><tr><th>Paso</th><th>Ritmo</th><th>mL/h para '+fmt(w)+' kg</th><th>'+unit+'</th><th>Duración</th></tr>';
+  const thRe=reevalC?'<th>Intervalo de reevaluación</th>':'';
+  let h='<div class="tw"><table><tr><th>Paso</th><th>Ritmo</th><th>mL/h para '+fmt(w)+' kg</th><th>'+colGoteoUnit(c)+'</th><th>Duración</th>'+thRe+'</tr>';
   sch.forEach((s,i)=>{
+    if(part==='bolo'&&s[0]!=='bolo')return;
+    if(part==='escalon'&&s[0]==='bolo')return;
     const rowStyle=i===act?' style="background:#E6F4F1;font-weight:600"':(i>act?' style="opacity:.55"':'');
+    const reeval=reevalC?(s[0]==='bolo'?'Monitoreo continuo':'1–2 h'):'';
+    const tdRe=reevalC?'<td>'+reeval+'</td>':'';
     if(s[0]==='bolo'){
       const vol=s[2]?s[1]:s[1]*w;
-      h+='<tr'+rowStyle+'><td><b>Bolo (reto)</b>'+(i===act?' · activo':'')+'</td><td>'+(s[2]?s[1]+' mL':s[1]+' mL/kg')+'</td><td><b>'+r0(vol)+' mL en total</b></td><td>—</td><td>'+s[3]+'</td></tr>';
+      h+='<tr'+rowStyle+'><td><b>Bolo (reto)</b>'+(i===act?' · activo':'')+'</td><td>'+(s[2]?s[1]+' mL':s[1]+' mL/kg')+'</td><td><b>'+r0(vol)+' mL en total</b></td><td>—</td><td>'+s[3]+'</td>'+tdRe+'</tr>';
     }else{
       const lo=s[0]*w,hi=s[1]*w;
       const rng=s[0]===s[1]?s[0]+' mL/kg/h':s[0]+'–'+s[1]+' mL/kg/h';
-      const lab=i===0&&sch[0][0]!=='bolo'?'Carga (reto)':((i===sch.length-1)?(i+1)+' (Mantenimiento)':String(i+1));
-      h+='<tr'+rowStyle+'><td>'+(i===0&&sch[0][0]!=='bolo'?'<b>'+lab+'</b>':lab)+(i===act?' · activo':'')+'</td><td>'+rng+'</td><td><b>'+(s[0]===s[1]?r0(lo):r0(lo)+'–'+r0(hi))+'</b></td><td>'+(s[0]===s[1]?gtt(lo,c):gtt(lo,c)+'–'+gtt(hi,c))+'</td><td>'+s[2]+'</td></tr>';
+      const pasoNum=i+1;
+      const lab=(i===sch.length-1)?pasoNum+' (Mantenimiento)':String(pasoNum);
+      const mlh=(s[0]===s[1]?r0(lo):r0(lo)+'–'+r0(hi))+' mL/h';
+      h+='<tr'+rowStyle+'><td>'+lab+(i===act?' · activo':'')+'</td><td>'+rng+'</td><td><b>'+mlh+'</b></td><td>'+fmtGoteoCel(lo,hi,c)+'</td><td>'+s[2]+'</td>'+tdRe+'</tr>';
     }
   });
   return h+'</table></div>';
@@ -430,7 +470,7 @@ function renderPlan(){
   if(c.choqueSug&&g!=='C')h+='<div class="alert"><b>Atención:</b> los datos vitales sugieren choque y el grupo elegido no es C. Reevalúe.</div>';
   if(c.pesoCalc!==c.peso)h+='<div class="alert info">Los volúmenes se calculan con el <b>peso ideal ('+fmt(c.pesoCalc)+' kg)</b> por '+(c.gest?'sobrepeso u obesidad pregestacional':(c.nino?'sobrepeso u obesidad (peso ideal del niño)':'sobrepeso u obesidad'))+'.</div>';
   if(c.gest&&g!=='A')h+='<div class="alert amber">Gestante: manejo con Ginecología y vigilancia fetal.</div>';
-  if((c.ageY<1||c.ageY>65)&&g!=='C')h+='<div class="alert amber">'+(c.ageY<1?'Menor de 1 año':'Mayor de 65 años')+': hidrate con cuidado y monitoree de cerca.</div>';
+  if((c.ageY<1||c.ageY>=60)&&g!=='C')h+='<div class="alert amber">'+(c.ageY<1?'Menor de 1 año':'Adulto mayor (≥60 años)')+': hidrate con cuidado y monitoree de cerca.</div>';
 
   h+='<div class="card">';
   if(g==='C'){
@@ -438,16 +478,20 @@ function renderPlan(){
     const cKey='C_'+({GEST:'GEST',NINO:'NINO',AM:'AM',ADU:'ADU'}[pk]);
     const cSch=ESQ[cKey];
     ensurePlanHydro(cKey);
-    h+='<h3>Líquidos (Lactato de Ringer o SSN 0.9 %)</h3>'+schemeTable(cSch,c,w,S.planHydro.step);
+    h+='<h3>Líquidos (Lactato de Ringer o SSN 0.9 %)</h3>';
+    h+=schemeTable(cSch,c,w,S.planHydro.step,{reeval:true,part:'bolo'});
     h+=hydroControlsHtml(cSch);
     if(pk==='GEST'&&S.comorb&&comorbList().length)h+='<div class="alert amber"><b>Gestante con comorbilidad:</b> el material de hidratación usa un reto de <b>250 mL en 15–30 min</b> con monitoreo cada 15 min (en lugar de 10 mL/kg).</div>';
-    if(pk==='AM')h+='<p><b>Adulto mayor o con comorbilidad:</b> reto de <b>250 mL en 15–30 minutos</b>, con monitoreo clínico constante.<br><b>Si no mejora</b> (persisten los signos de choque y no hay sobrecarga): repita el reto de 250 mL en 15–30 min (2.º y 3.er reto), continúe los líquidos según requiera y valore inotrópicos.<br><b>Si mejora:</b> 5 mL/kg/h por 1–2 h, 4 mL/kg/h por 4–6 h, 3 mL/kg/h por 2–4 h y 2 mL/kg/h por 24–48 h, con monitoreo cada hora.</p>';
+    if(pk==='AM')h+='<p><b>Adulto mayor (≥60 años) o con comorbilidad:</b> reto de <b>250 mL en 15–30 minutos</b>, con monitoreo clínico constante.<br><b>Si no mejora</b> (persisten los signos de choque y no hay sobrecarga): repita el reto de 250 mL en 15–30 min (2.º y 3.er reto), continúe los líquidos según requiera y valore inotrópicos.<br><b>Si mejora:</b> 5 mL/kg/h por 1–2 h, 4 mL/kg/h por 4–6 h, 3 mL/kg/h por 2–4 h y 2 mL/kg/h por 24–48 h, con monitoreo cada hora.</p>';
     else h+='<p><b>Si mejora</b> (desaparecen los signos de choque y la diuresis es ≥1 mL/kg/h; en niños 1,5–2): baje el ritmo según la tabla.<br><b>Si no mejora:</b> repita el bolo (2.º y 3.er bolo), descarte sangrado oculto y considere inotrópico.</p>';
+    h+='<p><b>Monitoreo:</b> clínico cada hora y balance hídrico. Cada hora mientras haya signos de alarma o hasta la dosis de mantenimiento; luego cada 2 h. Balance hídrico como máximo a las 4–6 h; verificar flujo urinario cada 2–4 h.</p>';
     h+=flujoUri(c);
+    h+='<h3 style="margin-top:14px">Escalonado de líquidos (pasos 2 a 5)</h3>';
+    h+=schemeTable(cSch,c,w,S.planHydro.step,{reeval:true,part:'escalon'});
     h+='<h3>Receta</h3><div class="alert"><b>No usar</b> AINE, aspirina ni corticoides. Paracetamol solo si hay fiebre, con las dosis habituales.</div>';
     h+=paracetamolShort(c);
   }else if(g==='B2'){
-    h+='<h2>Hospitalizar · hidratación IV (carga inicial en 1 h según esquema)</h2>';
+    h+='<h2>Hospitalizar · hidratación IV inmediata (en 1 h)</h2>';
     const bKey='B2_'+(pk==='NINO'?'NINO':(pk==='AM'?'AM':'ADU'));
     const bSch=ESQ[bKey];
     ensurePlanHydro(bKey);
@@ -488,15 +532,34 @@ function renderPlan(){
   }
   h+='</div>';
 
+  if(g==='B1'||g==='B2'||g==='C'){
+    h+='<div class="card" id="plaqCard"><h3>Controles de plaquetas</h3>';
+    h+='<p class="small">Dos controles en <b>ascenso</b> con valor &gt;50 000/µL permiten seguimiento favorable <b>aunque estén por debajo de 150 000/µL</b>.</p>';
+    h+='<div class="row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><label>1.º control (/µL)<input type="number" id="plaq1" min="0" step="1000" inputmode="numeric" style="width:120px"></label><label>2.º control (/µL)<input type="number" id="plaq2" min="0" step="1000" inputmode="numeric" style="width:120px"></label></div>';
+    h+='<div id="plaqMsg" class="small" style="margin-top:8px">Ingrese ambos valores si dispone de ellos.</div></div>';
+  }
+
   h+='<div class="card"><h2>Indicaciones y seguimiento</h2>';
   if(g==='A'||g==='B1'){
     h+='<h3>Signos de alarma: acudir de inmediato si aparece alguno</h3><ul><li>Dolor abdominal intenso y continuo</li><li>Vómitos persistentes</li><li>Sangrado por encías, nariz o piel</li><li>Somnolencia, irritabilidad o decaimiento</li><li>Orina poco o nada (menos de 1 vez cada 6 h)</li><li>Frialdad de manos y pies, mareo o desmayo</li></ul>';
     h+='<p>Si aparece un signo de alarma, el caso se maneja como Grupo B2.</p>';
   }
-  if(g==='B2')h+='<ul><li>Se hospitaliza.</li><li>Reclasifique en cada control: el paciente puede cambiar de grupo.</li><li>Notifique y llene la ficha clínico-epidemiológica.</li><li>El hematocrito o las plaquetas no deben retrasar la hidratación.</li></ul>';
-  else h+='<ul><li>Entregue carnet de seguimiento y reclasifique en cada control: el paciente puede cambiar de grupo.</li><li>Notifique y llene la ficha clínico-epidemiológica.</li><li>El hematocrito o las plaquetas no deben retrasar la hidratación.</li></ul>';
-  h+='<h3>Criterios de alta</h3><ul><li>Afebril más de 48 horas sin antipirético</li><li>Buen estado general, hemodinamia estable, diuresis adecuada y sin dificultad respiratoria</li><li>Luego de 7 días de enfermedad desde el inicio de fiebre</li></ul></div>';
+  if(g==='A')h+='<ul><li>Entregue carnet de seguimiento y reclasifique en cada control: el paciente puede cambiar de grupo.</li><li>Notifique y llene la ficha clínico-epidemiológica.</li></ul>';
+  else h+='<ul><li><b>Se hospitaliza</b> (observación o internamiento según el grupo).</li><li>Reclasifique en cada control: el paciente puede cambiar de grupo.</li><li>Notifique y llene la ficha clínico-epidemiológica.</li><li>El hematocrito o las plaquetas no deben retrasar la hidratación.</li></ul>';
+  h+='<h3>Criterios de alta</h3><ul><li>Afebril más de 48 horas sin antipirético</li><li>Buen estado general, hemodinamia estable, diuresis adecuada y sin dificultad respiratoria</li><li>Luego de 7 días de enfermedad desde el inicio de fiebre</li><li>Dos controles de plaquetas en ascenso (mayor de 50 000/µL)</li></ul></div>';
   $('plan').innerHTML=h;
+  const p1=$('plaq1'),p2=$('plaq2'),pMsg=$('plaqMsg');
+  if(p1&&p2&&pMsg){
+    const interp=()=>{
+      const a=parseFloat(p1.value),b=parseFloat(p2.value);
+      if(!(a>0)||!(b>0)){pMsg.className='small';pMsg.textContent='Ingrese ambos valores si dispone de ellos.';return}
+      const asc=b>a;
+      if(asc&&a>50000&&b>50000)pMsg.innerHTML='<span class="alert" style="display:block;padding:8px">Ascenso con ambos &gt;50 000/µL: evolución favorable (válido aunque &lt;150 000).</span>';
+      else if(asc)pMsg.innerHTML='<span class="alert amber" style="display:block;padding:8px">Hay ascenso, pero verifique que ambos sean &gt;50 000/µL.</span>';
+      else pMsg.innerHTML='<span class="alert amber" style="display:block;padding:8px">Sin ascenso entre controles: vigile y reevalúe.</span>';
+    };
+    p1.addEventListener('input',interp);p2.addEventListener('input',interp);
+  }
   if(g==='B2'){
     const bKey='B2_'+(popKey(c)==='NINO'?'NINO':(popKey(c)==='AM'?'AM':'ADU'));
     wireHydroControls(ESQ[bKey],g);
@@ -530,16 +593,16 @@ function go(n){
   window.scrollTo(0,0);
 }
 document.querySelectorAll('#steps button').forEach(b=>b.addEventListener('click',()=>{if(!b.disabled)go(+b.dataset.s)}));
-['edad','edadU','sexo','peso','talla','fis','gest','fur','pesoPre','pas','pad','fc','fr','temp','llen'].forEach(id=>$(id).addEventListener('input',renderCalc));
+['edad','edadU','sexo','peso','talla','fis','gest','fur','pesoPre','pas','pad','pasPre','fc','fr','temp','llen'].forEach(id=>$(id).addEventListener('input',renderCalc));
+['gcsE','gcsV','gcsM'].forEach(id=>$(id).addEventListener('change',renderCalc));
 $('to2').onclick=()=>go(2);$('back1').onclick=()=>go(1);$('to3').onclick=()=>go(3);$('back2').onclick=()=>go(2);
-document.querySelectorAll('input[name=know]').forEach(r=>r.addEventListener('change',e=>{S.know=e.target.value;renderClass()}));
-$('grupoSel').addEventListener('change',e=>{S.gruposel=e.target.value;renderClass()});
 $('copyBtn').onclick=async()=>{const t=summaryText();$('copyTxt').value=t;$('copyBox').classList.remove('hidden');try{await navigator.clipboard.writeText(t);$('copyBtn').textContent='Copiado ✓';setTimeout(()=>$('copyBtn').textContent='Copiar resumen',1800)}catch(e){$('copyBtn').textContent='Seleccione el texto abajo';setTimeout(()=>$('copyBtn').textContent='Copiar resumen',2500)}};
+const copyOk=$('copyOk');if(copyOk)copyOk.onclick=()=>$('copyBox').classList.add('hidden');
 function nuevoPaciente(){
   document.querySelectorAll('input[type=number],input[type=date]').forEach(i=>i.value='');
-  $('gest').checked=false;$('sexo').value='F';$('edadU').value='a';$('grupoSel').value='';
-  S={step:1,know:'si',grupo:'',gruposel:'',comorb:{},grave:{},alarma:{},riesgo:{},planHydro:null};
-  document.querySelector('input[name=know][value=si]').checked=true;
+  $('gest').checked=false;$('sexo').value='F';$('edadU').value='a';
+  ['gcsE','gcsV','gcsM'].forEach(id=>{const el=$(id);if(el)el.value=''});
+  S={step:1,grupo:'',comorb:{},grave:{},alarma:{},riesgo:{},planHydro:null,shockAuto:false,concAuto:false};
   renderCalc();go(1);
 }
 $('newBtn').onclick=nuevoPaciente;

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>CódigoDENGUE · Calculadora Clínica para la atención del Dengue</title>
 <!--@CSS-->
 </head>
@@ -146,12 +147,20 @@
       <div id="gestFields" class="grid hidden" style="margin-top:8px"><div><label for="fur">Fecha de última regla (opcional)</label><input type="date" id="fur"></div><div><label for="pesoPre">Peso pregestacional, kg (opcional)</label><input type="number" id="pesoPre" min="1" step="any" inputmode="decimal"></div></div>
       <h3>Signos vitales</h3>
       <div class="grid">
-        <div><label for="pas">PA sistólica (mmHg)</label><input type="number" id="pas" inputmode="numeric"></div>
+        <div><label for="pas">PA sistólica actual (mmHg)</label><input type="number" id="pas" inputmode="numeric"></div>
         <div><label for="pad">PA diastólica (mmHg)</label><input type="number" id="pad" inputmode="numeric"></div>
+        <div><label for="pasPre">PAS previa o al ingreso (mmHg)</label><input type="number" id="pasPre" inputmode="numeric" placeholder="Opcional"></div>
         <div><label for="fc">FC (lpm)</label><input type="number" id="fc" inputmode="numeric"></div>
         <div><label for="fr">FR (rpm)</label><input type="number" id="fr" inputmode="numeric"></div>
         <div><label for="temp">Temperatura (°C)</label><input type="number" id="temp" step="0.1" inputmode="decimal"></div>
         <div><label for="llen">Llenado capilar (seg)</label><input type="number" id="llen" step="0.5" inputmode="decimal"></div>
+      </div>
+      <h3 style="margin-top:12px">Escala de Glasgow</h3>
+      <p class="small">Abertura ocular + respuesta verbal + respuesta motora (máx. 15). Si el total es ≤12, en clasificación se sugerirá trastorno de la conciencia.</p>
+      <div class="grid">
+        <div><label for="gcsE">Ocular (E)</label><select id="gcsE"><option value="">—</option><option value="4">4 · Espontánea</option><option value="3">3 · A la voz</option><option value="2">2 · Al dolor</option><option value="1">1 · Ninguna</option></select></div>
+        <div><label for="gcsV">Verbal (V)</label><select id="gcsV"><option value="">—</option><option value="5">5 · Orientada</option><option value="4">4 · Confusa</option><option value="3">3 · Palabras</option><option value="2">2 · Sonidos</option><option value="1">1 · Ninguna</option></select></div>
+        <div><label for="gcsM">Motora (M)</label><select id="gcsM"><option value="">—</option><option value="6">6 · Obedece</option><option value="5">5 · Localiza</option><option value="4">4 · Retira</option><option value="3">3 · Flexión</option><option value="2">2 · Extensión</option><option value="1">1 · Ninguna</option></select></div>
       </div>
     </div>
 
@@ -167,27 +176,14 @@
   <section id="s2" class="hidden">
     <div class="card">
       <h2>2 · Clasificación del caso</h2>
-      <div class="seg" id="knowSeg">
-        <label class="on"><input type="radio" name="know" value="si" checked>PASOS PARA LA CLASIFICACION</label>
-        <label><input type="radio" name="know" value="no">No lo conozco</label>
+      <div class="seg seg-clasif" id="knowSeg">
+        <label class="seg-oculto" aria-hidden="true"><input type="radio" name="know" value="si" tabindex="-1">No lo conozco</label>
+        <label class="on"><input type="radio" name="know" value="no" checked>PASOS PARA LA CLASIFICACION</label>
       </div>
 
-      <div id="knownBox">
-        <label for="grupoSel">Elija el grupo</label>
-        <select id="grupoSel">
-          <option value="">— seleccione —</option>
-          <option value="A">A · Sin signos de alarma, sin riesgo</option>
-          <option value="B1">B1 · Sin alarma, con factores de riesgo</option>
-          <option value="B2">B2 · Con signos de alarma</option>
-          <option value="C">C · Dengue grave</option>
-        </select>
-        <div id="knownCrit" class="small" style="margin-top:8px"></div>
-        <h3>Comorbilidad (para dosis y precauciones)</h3>
-        <div id="comorbKnown"></div>
-      </div>
-
-      <div id="unknownBox" class="hidden">
-        <div class="small">Se pregunta de lo más grave a lo más leve y se detiene en la primera respuesta afirmativa.</div>
+      <div id="unknownBox">
+        <p class="small">Responda de lo más grave a lo más leve. En cada bloque marque lo que corresponda o <b>Ninguna / no tiene</b>.</p>
+        <div id="concHint"></div>
         <div id="shockHint"></div>
         <div class="q C" id="qC"><h3>P1 · ¿Hay choque o dengue grave?</h3>
           <div id="listC"></div></div>
@@ -213,7 +209,7 @@
       <button class="btn sec" id="copyBtn">Copiar resumen</button>
       <button class="btn sec" id="newBtn">Nuevo paciente</button>
     </div>
-    <div id="copyBox" class="hidden" style="margin-top:8px"><label>Seleccione y copie el texto:</label><textarea class="copy" id="copyTxt" readonly></textarea></div>
+    <div id="copyBox" class="hidden" style="margin-top:8px"><label>Seleccione y copie el texto (Ctrl+C) o péguelo en Word o bloc de notas:</label><textarea class="copy" id="copyTxt" readonly></textarea><div class="bar" style="margin-top:8px"><button type="button" class="btn" id="copyOk">Aceptar</button></div></div>
   </section>
 </div>
 

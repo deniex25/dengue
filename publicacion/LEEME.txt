@@ -1,0 +1,13 @@
+CódigoDENGUE · paquete de publicación (IIS + SQL Server)
+
+Carpetas:
+  backend\   API Python (puerto 8000 en localhost)
+  frontend\  Sitio Angular + calculadora (guia\)
+
+Orden recomendado:
+  1. Base de datos: siga backend\LEEME.txt (scripts en backend\database\).
+  2. Backend: backend\.env y backend\INICIAR.bat (deje la ventana abierta).
+  3. Frontend: en IIS, sitio apuntando a frontend\ (raíz). URL Rewrite + ARR para /api → 127.0.0.1:8000.
+     Detalle en frontend\LEEME.txt y frontend\web.config.
+
+Versión preparada con build de producción del frontend y guía clínica compilada (observaciones La Libertad).
