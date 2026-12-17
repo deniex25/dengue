@@ -9,8 +9,12 @@ function openNorma(){
   if(nLoaded)return;nLoaded=true;
   nHtml=$('normaTpl').innerHTML.replace(/src="norma\//g,'src="'+IMGBASE);
   nb.innerHTML=nHtml;
-  let toc=[];try{toc=JSON.parse($('normaToc').textContent)}catch(e){}
-  $('toc').innerHTML=toc.map(([l,t,i])=>'<a href="#'+i+'" class="l'+l+'" data-id="'+i+'">'+esc(t)+'</a>').join('');
+  let toc=[];
+  try{
+    const raw=JSON.parse($('normaToc').textContent);
+    toc=Array.isArray(raw)?raw:(Array.isArray(raw&&raw.value)?raw.value:[]);
+  }catch(e){}
+  $('toc').innerHTML=toc.length?toc.map(([l,t,i])=>'<a href="#'+i+'" class="l'+l+'" data-id="'+i+'">'+esc(t)+'</a>').join(''):'<p class="small">No se pudo cargar el índice.</p>';
 }
 $('toc').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();
   const el=document.getElementById(a.dataset.id);$('toc').classList.add('hidden');$('nTocBtn').setAttribute('aria-expanded','false');

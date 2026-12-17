@@ -62,5 +62,6 @@
     if (e.origin !== location.origin || e.data?.fuente !== 'codigodengue-app') return;
     if (e.data.accion === 'abrir-menu') abrir(true);
     if (e.data.accion === 'cerrar-menu') abrir(false);
+    if (e.data.accion === 'ir-vista' && e.data.vista) ir(e.data.vista);
   });
 })();

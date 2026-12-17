@@ -49,7 +49,7 @@ const D=[
   else if(t==='gest'){r.push(['B1 mantenimiento','2–4 mL/kg/h',f(2*w)+'–'+f(4*w)+' mL/h']);r.push(['B2 carga','10 mL/kg en 1 h',f(10*w)+' mL en 1 h']);r.push(['C bolo','10 mL/kg en 15–30 min',f(10*w)+' mL ('+f(20*w)+'–'+f(40*w)+' mL/h)'])}
   else if(t==='am'){r.push(['B1 mantenimiento','2–4 mL/kg/h',w?f(2*w)+'–'+f(4*w)+' mL/h':'ingrese el peso']);r.push(['B2 carga','5 mL/kg en 1 h',w?f(5*w)+' mL en 1 h':'ingrese el peso']);r.push(['C bolo','250 mL en 15–30 min','250 mL (500–1000 mL/h)'])}
   else{r.push(['B1 mantenimiento','2–4 mL/kg/h',f(2*w)+'–'+f(4*w)+' mL/h']);r.push(['B2 carga','10 mL/kg en 1 h',f(10*w)+' mL en 1 h']);r.push(['C bolo','20 mL/kg en 15–30 min',f(20*w)+' mL ('+f(40*w)+'–'+f(80*w)+' mL/h)'])}
-  return tbl(['Situación','Dosis','Para este paciente'],r)+'<p class="small">En sobrepeso u obesidad, Manejo Dengue usa el peso ideal para los líquidos.</p>';}},
+  return tbl(['Situación','Dosis','Para este paciente'],r)+'<p class="small">En el adulto, los líquidos se calculan con el peso corporal ideal estimado (mujer 45,5 kg, varón 50 kg, más 0,91 × (talla − 152,4 cm)), sea cual sea el IMC. En la gestante se suma la ganancia de peso gestacional. En el niño, el peso ideal se usa en sobrepeso u obesidad.</p>';}},
 
 
 {id:'ins',n:'Insulina regular (cristalina)',c:'Hipoglucemiante',e:'esp',p:46,

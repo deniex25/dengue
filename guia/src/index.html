@@ -137,23 +137,22 @@
       <h2>1 · Datos del paciente</h2>
       <div class="grid">
         <div><label for="edad">Edad</label>
-          <div class="row"><input type="number" id="edad" min="0" step="any" inputmode="decimal"><select id="edadU" style="max-width:96px"><option value="a">años</option><option value="m">meses</option><option value="d">días</option></select></div></div>
+          <div class="row"><input type="number" id="edad" min="1" max="120" step="1" inputmode="numeric"><select id="edadU" style="max-width:96px"><option value="a">años</option><option value="m">meses</option><option value="d">días</option></select></div></div>
         <div><label for="sexo">Sexo</label><select id="sexo"><option value="F">Femenino</option><option value="M">Masculino</option></select></div>
-        <div><label for="peso" id="pesoLbl">Peso (kg)</label><input type="number" id="peso" min="1" step="any" inputmode="decimal"></div>
-        <div><label for="talla">Talla (cm)</label><input type="number" id="talla" min="30" step="any" inputmode="decimal"></div>
-        <div><label for="fis">Inicio de fiebre (fecha)</label><input type="date" id="fis"></div>
+        <div><label for="peso" id="pesoLbl">Peso (kg)</label><input type="number" id="peso" min="1" max="200" step="any" inputmode="decimal"></div>
+        <div><label for="talla">Talla (cm)</label><input type="number" id="talla" min="30" max="215" step="any" inputmode="decimal"></div>
+        <div><label for="fis">Inicio de fiebre (fecha)</label><input type="date" id="fis"><p class="small" id="fisMsg" hidden style="color:#B45309;margin:4px 0 0"></p></div>
       </div>
       <label class="chk" id="gestWrap" style="margin-top:10px"><input type="checkbox" id="gest"> Gestante</label>
-      <div id="gestFields" class="grid hidden" style="margin-top:8px"><div><label for="fur">Fecha de última regla (opcional)</label><input type="date" id="fur"></div><div><label for="pesoPre">Peso pregestacional, kg (opcional)</label><input type="number" id="pesoPre" min="1" step="any" inputmode="decimal"></div></div>
+      <div id="gestFields" class="grid hidden" style="margin-top:8px"><div><label for="fur">Fecha de última regla (opcional)</label><input type="date" id="fur"><p class="small" id="furMsg" hidden style="color:#B45309;margin:4px 0 0"></p></div><div><label for="pesoPre">Peso pregestacional, kg (opcional)</label><input type="number" id="pesoPre" min="30" max="200" step="any" inputmode="decimal"></div></div>
       <h3>Signos vitales</h3>
       <div class="grid">
-        <div><label for="pas">PA sistólica actual (mmHg)</label><input type="number" id="pas" inputmode="numeric"></div>
-        <div><label for="pad">PA diastólica (mmHg)</label><input type="number" id="pad" inputmode="numeric"></div>
-        <div><label for="pasPre">PAS previa o al ingreso (mmHg)</label><input type="number" id="pasPre" inputmode="numeric" placeholder="Opcional"></div>
-        <div><label for="fc">FC (lpm)</label><input type="number" id="fc" inputmode="numeric"></div>
-        <div><label for="fr">FR (rpm)</label><input type="number" id="fr" inputmode="numeric"></div>
-        <div><label for="temp">Temperatura (°C)</label><input type="number" id="temp" step="0.1" inputmode="decimal"></div>
-        <div><label for="llen">Llenado capilar (seg)</label><input type="number" id="llen" step="0.5" inputmode="decimal"></div>
+        <div><label for="pas">PA sistólica actual (mmHg)</label><input type="number" id="pas" min="30" max="240" inputmode="numeric"></div>
+        <div><label for="pad">PA diastólica (mmHg)</label><input type="number" id="pad" min="20" max="140" inputmode="numeric"></div>
+        <div><label for="fc">FC (lpm)</label><input type="number" id="fc" min="20" max="240" inputmode="numeric"></div>
+        <div><label for="fr">FR (rpm)</label><input type="number" id="fr" min="5" max="70" inputmode="numeric"></div>
+        <div><label for="temp">Temperatura (°C)</label><input type="number" id="temp" min="34" max="42.5" step="0.1" inputmode="decimal"></div>
+        <div><label for="llen">Llenado capilar (seg)</label><input type="number" id="llen" min="0.5" max="10" step="0.5" inputmode="decimal"></div>
       </div>
       <h3 style="margin-top:12px">Escala de Glasgow</h3>
       <p class="small">Abertura ocular + respuesta verbal + respuesta motora (máx. 15). Si el total es ≤12, en clasificación se sugerirá trastorno de la conciencia.</p>

@@ -211,13 +211,30 @@ function qsFechaSug(){
 async function listarSugServidor(){
   return await apiSug('GET',qsFechaSug());
 }
+let sugFilasExport=[];
+function exportarSugExcel(){
+  const filas=sugFilasExport;
+  if(!filas.length)return;
+  const celda=v=>'<Cell><Data ss:Type="String">'+esc(v==null?'':v)+'</Data></Cell>';
+  const fecha=iso=>{const d=new Date(iso);if(isNaN(d.getTime()))return String(iso||'');const p=n=>String(n).padStart(2,'0');return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes())};
+  const encabezado=['Fecha','Usuario','Menú','Sugerencia','Estado'].map(celda).join('');
+  const cuerpo=filas.map(s=>'<Row>'+[fecha(s.fecha),s.usuario,etiquetaVista(s.vista),s.texto,s.leida?'Leída':'Nueva'].map(celda).join('')+'</Row>').join('');
+  const xml='<?xml version="1.0" encoding="UTF-8"?>\n<?mso-application progid="Excel.Sheet"?>\n<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">\n<Worksheet ss:Name="Sugerencias"><Table>\n<Row>'+encabezado+'</Row>\n'+cuerpo+'\n</Table></Worksheet></Workbook>';
+  const blob=new Blob([xml],{type:'application/vnd.ms-excel'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='sugerencias-'+new Date().toISOString().slice(0,10)+'.xls';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
 function renderFiltroSug(){
-  return '<div class="grid2" style="margin-top:10px"><div><label>Desde</label><input type="date" id="sugDesde" value="'+esc(sugFiltroDesde)+'"></div><div><label>Hasta</label><input type="date" id="sugHasta" value="'+esc(sugFiltroHasta)+'"></div></div><div class="bar" style="margin-top:10px"><button class="btn" type="button" id="sugBuscar">Buscar</button><button class="btn sec" type="button" id="sugTodas">Ver todas</button></div>';
+  return '<div class="grid2" style="margin-top:10px"><div><label>Desde</label><input type="date" id="sugDesde" value="'+esc(sugFiltroDesde)+'"></div><div><label>Hasta</label><input type="date" id="sugHasta" value="'+esc(sugFiltroHasta)+'"></div></div><div class="bar" style="margin-top:10px"><button class="btn" type="button" id="sugBuscar">Buscar</button><button class="btn sec" type="button" id="sugTodas">Ver todas</button><button class="btn sec" type="button" id="sugExcel" style="margin-left:auto" disabled>Exportar a Excel</button></div>';
 }
 function engancharFiltroSug(box){
   const b$=id=>box.querySelector('#'+id);
   if(b$('sugBuscar'))b$('sugBuscar').onclick=()=>{sugFiltroDesde=b$('sugDesde').value;sugFiltroHasta=b$('sugHasta').value;renderSug()};
   if(b$('sugTodas'))b$('sugTodas').onclick=()=>{sugFiltroDesde='';sugFiltroHasta='';renderSug()};
+  if(b$('sugExcel'))b$('sugExcel').onclick=exportarSugExcel;
 }
 async function renderSug(){
   const box=$('sugLista');
@@ -229,6 +246,8 @@ async function renderSug(){
     engancharFiltroSug(box);
     try{
       const rows=await listarSugServidor();
+      sugFilasExport=rows;
+      const bx=$('sugExcel');if(bx)bx.disabled=!rows.length;
       if(!rows.length){$('sugTbl').innerHTML='<div class="small" style="color:var(--mut);margin-top:8px">No hay sugerencias registradas.</div>';return}
       let h='<div class="tblwrap"><table class="cta"><tr><th>Fecha</th><th>Usuario</th><th>Menú</th><th>Sugerencia</th><th>Estado</th></tr>';
       rows.forEach(s=>{
@@ -243,12 +262,14 @@ async function renderSug(){
     return;
   }
   const rows=(await leerSugLocal()).slice().reverse();
+  sugFilasExport=rows;
   if(!rows.length){box.innerHTML='<div class="card"><h2>Recibidas</h2><div class="small" style="color:var(--mut)">No hay sugerencias (solo en este navegador).</div></div>';return}
-  let h='<div class="card"><h2>Recibidas</h2><div class="small" style="color:var(--warn)">Modo local: no se guardan en la base de datos del servidor.</div><div class="tblwrap"><table class="cta"><tr><th>Fecha</th><th>Usuario</th><th>Vista</th><th>Sugerencia</th><th>Estado</th></tr>';
+  let h='<div class="card"><h2>Recibidas</h2><div class="small" style="color:var(--warn)">Modo local: no se guardan en la base de datos del servidor.</div><div class="bar"><button class="btn sec" type="button" id="sugExcel">Exportar a Excel</button></div><div class="tblwrap"><table class="cta"><tr><th>Fecha</th><th>Usuario</th><th>Vista</th><th>Sugerencia</th><th>Estado</th></tr>';
   rows.forEach(s=>{
     h+='<tr><td>'+esc(new Date(s.fecha).toLocaleString('es-PE'))+'</td><td><b>'+esc(s.usuario)+'</b></td><td>'+esc(etiquetaVista(s.vista))+'</td><td>'+esc(s.texto)+'</td><td><span class="pill '+(s.leida?'on':'warn')+'">'+(s.leida?'Leída':'Nueva')+'</span> <button class="smallbtn" type="button" data-sug="'+esc(String(s.id))+'">'+(s.leida?'Marcar como nueva':'Marcar leída')+'</button></td></tr>';
   });
   box.innerHTML=h+'</table></div></div>';
+  const bx=box.querySelector('#sugExcel');if(bx)bx.onclick=exportarSugExcel;
   box.querySelectorAll('button[data-sug]').forEach(b=>b.onclick=()=>marcarSugLocal(b.dataset.sug));
 }
 async function marcarSugServidor(id,leida){
